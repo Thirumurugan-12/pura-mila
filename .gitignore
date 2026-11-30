@@ -5,3 +5,4 @@ server/store/
 *.log
 .DS_Store
 .impeccable/
+demo/
