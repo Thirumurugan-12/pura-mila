@@ -6,3 +6,4 @@ server/store/
 .DS_Store
 .impeccable/
 demo/
+dist/

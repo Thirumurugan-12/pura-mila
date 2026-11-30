@@ -4,6 +4,8 @@
 
 Built for **Scaler × Wispr Flow "India Runs on Voice", Round 2** (27–30 Nov 2026). Theme: **Public infrastructure and civic services**.
 
+**Live demo:** https://thirumurugan-12.github.io/pura-mila/ (officer board: [/officer.html](https://thirumurugan-12.github.io/pura-mila/officer.html)). The live link is a static build: the same parser and rules code runs in your browser (`static/build.sh`), and saved reports stay in that browser. The full app with its Node server runs with `docker compose up`.
+
 ## Run it (one command, no keys)
 
 ```bash
