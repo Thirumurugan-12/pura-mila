@@ -148,16 +148,14 @@ export function isMuted() { return muted; }
 let voicesPromise = null;
 function loadVoices() {
   if (!support.speak) return Promise.resolve([]);
+  const synth = window.speechSynthesis;
+  const now = synth.getVoices();
+  if (now && now.length) return Promise.resolve(now); // always fresh once the list is ready
   if (voicesPromise) return voicesPromise;
   voicesPromise = new Promise((resolve) => {
-    const synth = window.speechSynthesis;
-    const now = synth.getVoices();
-    if (now && now.length) return resolve(now);
-    const t = setTimeout(() => resolve(synth.getVoices() || []), 1500);
-    synth.addEventListener('voiceschanged', () => {
-      clearTimeout(t);
-      resolve(synth.getVoices() || []);
-    }, { once: true });
+    const finish = () => { voicesPromise = null; resolve(synth.getVoices() || []); }; // never cache an empty list
+    const t = setTimeout(finish, 4000);
+    synth.addEventListener('voiceschanged', () => { clearTimeout(t); finish(); }, { once: true });
   });
   return voicesPromise;
 }

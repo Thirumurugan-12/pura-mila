@@ -129,7 +129,9 @@ async function say(o) {
   if (!o) return;
   const l = getLang();
   const text = pick(o, l);
-  if (S.voices[l] && o[l]) await speak(text, LANGS[l].tts);
+  // Check for a matching voice now (not only at page load: Chrome can take seconds to list voices).
+  const ok = o[l] && (S.voices[l] || await hasVoice(LANGS[l].tts));
+  if (ok) { S.voices[l] = true; await speak(text, LANGS[l].tts); }
   else await speak(pick(o, 'en'), 'en-IN');
 }
 
