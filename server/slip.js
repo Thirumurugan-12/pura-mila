@@ -2,6 +2,8 @@
 import { randomInt } from 'node:crypto';
 
 export const MONTHS_HI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+export const MONTHS_TA = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
+export const LANGUAGES = ['hi', 'en', 'ta'];
 export const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford: no I, L, O, U
@@ -18,7 +20,8 @@ export function isMonth(s) {
 
 export function monthLabel(month, lang = 'hi') {
   const [y, m] = month.split('-').map(Number);
-  return `${(lang === 'hi' ? MONTHS_HI : MONTHS_EN)[m - 1]} ${y}`;
+  const names = { hi: MONTHS_HI, ta: MONTHS_TA }[lang] || MONTHS_EN;
+  return `${names[m - 1]} ${y}`;
 }
 
 /** Ref like PM-UP-2611-7F3K (state, yymm, 4 random base32 chars). */
@@ -38,18 +41,22 @@ export function fmt(n) {
 
 function names(ent, key) {
   const c = (ent.commodities && ent.commodities[key]) || {};
-  return { hi: c.hi || key, en: c.en || key };
+  return { hi: c.hi || key, en: c.en || key, ta: c.ta || c.en || key };
 }
+
+const KG = { hi: 'किलो', en: 'kg', ta: 'கிலோ' };
+const AND = { hi: ' और ', en: ' and ', ta: ', ' };
 
 function breakdown(ent, result, lang) {
   const keys = Object.keys(result.short).filter((k) => k !== 'total' && result.short[k] > 0);
   const sum = keys.reduce((s, k) => s + result.short[k], 0);
   if (!keys.length || Math.abs(sum - result.short.total) > 0.01) return '';
-  const parts = keys.map((k) => `${fmt(result.short[k])} ${lang === 'hi' ? 'किलो' : 'kg'} ${lang === 'hi' ? names(ent, k).hi : names(ent, k).en.toLowerCase()}`);
-  return lang === 'hi' ? ` — ${parts.join(' और ')}` : ` — ${parts.join(' and ')}`;
+  const nm = (k) => (lang === 'en' ? names(ent, k).en.toLowerCase() : names(ent, k)[lang]);
+  const parts = keys.map((k) => `${fmt(result.short[k])} ${KG[lang]} ${nm(k)}`);
+  return ` — ${parts.join(AND[lang])}`;
 }
 
-/** Short spoken sentences in Hindi and English. */
+/** Short spoken sentences in Hindi, English and Tamil (numbers as digits for TTS). */
 export function speechFor(ent, result) {
   const E = fmt(result.entitled.total);
   const R = fmt(result.received.total);
@@ -57,6 +64,7 @@ export function speechFor(ent, result) {
     return {
       hi: `पूरा मिला। आपको ${E} किलो मिलना था, और ${R} किलो मिला।`,
       en: `You got your full ration. You were due ${E} kg and you got ${R} kg.`,
+      ta: `முழுமையாக கிடைத்தது. உங்களுக்கு ${E} கிலோ கிடைக்க வேண்டும், ${R} கிலோ கிடைத்தது.`,
     };
   }
   if (result.status === 'OVER') {
@@ -64,18 +72,21 @@ export function speechFor(ent, result) {
     return {
       hi: `आपको ${E} किलो मिलना था। आपने ${R} किलो बताया, जो ${X} किलो ज़्यादा है। कृपया एक बार फिर जाँच लें।`,
       en: `You were due ${E} kg. You said you got ${R} kg, which is ${X} kg more. Please check the numbers once more.`,
+      ta: `உங்களுக்கு ${E} கிலோ கிடைக்க வேண்டும். நீங்கள் ${R} கிலோ என்று சொன்னீர்கள், இது ${X} கிலோ அதிகம். தயவுசெய்து மீண்டும் சரிபார்க்கவும்.`,
     };
   }
   const S = fmt(result.short.total);
   return {
     hi: `आपको ${E} किलो मिलना था। आपको ${R} किलो मिला। ${S} किलो कम मिला${breakdown(ent, result, 'hi')}।`,
     en: `You were due ${E} kg. You got ${R} kg. You got ${S} kg less${breakdown(ent, result, 'en')}.`,
+    ta: `உங்களுக்கு ${E} கிலோ கிடைக்க வேண்டும். ${R} கிலோ கிடைத்தது. ${S} கிலோ குறைவு${breakdown(ent, result, 'ta')}.`,
   };
 }
 
 export const SPLIT_NOTE = {
   hi: 'आपके जिले में चावल-गेहूँ का बँटवारा अलग हो सकता है; कुल किलो सही है।',
   en: 'Rice/wheat split can vary by district; the total is what counts.',
+  ta: 'உங்கள் மாவட்டத்தில் அரிசி-கோதுமை பங்கீடு மாறுபடலாம்; மொத்த கிலோ தான் முக்கியம்.',
 };
 
 /** "worth about Rs X to the government (FCI cost)" wording, or null. */
@@ -85,13 +96,14 @@ export function moneyText(result) {
   return {
     hi: `यह कम अनाज सरकार की लागत (FCI) के हिसाब से लगभग ₹${X} का है।`,
     en: `The missing grain is worth about ₹${X} to the government (FCI cost).`,
+    ta: `குறைவான தானியத்தின் மதிப்பு அரசுக்கு சுமார் ₹${X} (FCI செலவு).`,
   };
 }
 
 /** Printable complaint slip. */
 export function buildSlip(ent, result, { shopId = null, month, now = new Date(), refId } = {}) {
   const st = ent.states[result.state];
-  const keys = Object.keys(result.entitled).filter((k) => k !== 'total');
+  const keys = Object.keys(result.entitled).filter((k) => k !== 'total' && (result.entitled[k] > 0 || result.received[k] > 0));
   const perKg = (obj) => keys.map((k) => `${names(ent, k).en} ${fmt(obj[k])}`).join(' + ');
   const perKgHi = (obj) => keys.map((k) => `${names(ent, k).hi} ${fmt(obj[k])}`).join(' + ');
   const cardLine =
@@ -113,6 +125,21 @@ export function buildSlip(ent, result, { shopId = null, month, now = new Date(),
   const money = moneyText(result);
   if (money) lines.push(`मूल्य / Value: ${money.hi} / ${money.en}`);
   if (st.variesByDistrict) lines.push(`नोट / Note: ${SPLIT_NOTE.hi} / ${SPLIT_NOTE.en}`);
+  const nameTa = st.nameTa || st.name;
+  const perKgTa = (obj) => keys.map((k) => `${names(ent, k).ta} ${fmt(obj[k])}`).join(' + ');
+  const linesTa = [
+    `மாநிலம்: ${nameTa}`,
+    `மாதம்: ${monthLabel(month, 'ta')}`,
+    `கடை: ${shopId || '—'}`,
+    result.cardType === 'AAY' ? 'ரேஷன் அட்டை: அந்தியோதயா (AAY)' : `ரேஷன் அட்டை: முன்னுரிமை (PHH), ${result.members} பேர்`,
+    `உரிமை: ${fmt(result.entitled.total)} கிலோ (${perKgTa(result.entitled)})`,
+    `கிடைத்தது: ${fmt(result.received.total)} கிலோ (${perKgTa(result.received)})`,
+    `குறைவு: ${fmt(result.short.total)} கிலோ`,
+  ];
+  if (st.priceRsPerKg === 0) linesTa.push('விலை: இலவசம் (PMGKAY)');
+  if (money) linesTa.push(`மதிப்பு: ${money.ta}`);
+  if (st.variesByDistrict) linesTa.push(`குறிப்பு: ${SPLIT_NOTE.ta}`);
+  const shopTa = shopId ? `கடை எண் ${shopId} இல்` : 'ரேஷன் கடையில்';
   const E = fmt(result.entitled.total);
   const R = fmt(result.received.total);
   const S = fmt(result.short.total);
@@ -122,17 +149,21 @@ export function buildSlip(ent, result, { shopId = null, month, now = new Date(),
     month,
     monthLabelHi: monthLabel(month, 'hi'),
     monthLabelEn: monthLabel(month, 'en'),
+    monthLabelTa: monthLabel(month, 'ta'),
     state: result.state,
     stateName: st.name,
     stateNameHi: st.nameHi || st.name,
+    stateNameTa: nameTa,
     shopId: shopId || null,
     status: result.status,
     lines,
+    linesTa,
     helpline: st.helpline || null,
     tollFree: st.tollFree || null,
     portal: st.portal || null,
     complaintUrl: st.complaintUrl || null,
     sayThisHi: `मेरा राशन कार्ड ${st.nameHi || st.name} का है। ${monthLabel(month, 'hi')} में ${shopHi} से मुझे ${E} किलो की जगह ${R} किलो मिला। ${S} किलो कम मिला। कृपया शिकायत दर्ज करें।`,
     sayThisEn: `My ration card is from ${st.name}. In ${monthLabel(month, 'en')}, ${shopEn} gave me ${R} kg instead of ${E} kg. I got ${S} kg less. Please register my complaint.`,
+    sayThisTa: `என் ரேஷன் அட்டை ${nameTa}. ${monthLabel(month, 'ta')} மாதம் ${shopTa} ${E} கிலோவுக்கு பதிலாக ${R} கிலோ மட்டுமே கிடைத்தது. ${S} கிலோ குறைவு. தயவுசெய்து புகார் பதிவு செய்யுங்கள்.`,
   };
 }

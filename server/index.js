@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { parseUtterance } from './parse.js';
 import { checkReceipt, CARD_TYPES, ValidationError } from './rules.js';
-import { speechFor, buildSlip, moneyText, SPLIT_NOTE, currentMonth, isMonth, makeRefId, REF_ID_RE } from './slip.js';
+import { speechFor, buildSlip, moneyText, SPLIT_NOTE, LANGUAGES, currentMonth, isMonth, makeRefId, REF_ID_RE } from './slip.js';
 import { createStore } from './store.js';
 import { seedIfEmpty } from './seed.js';
 import { summariseShops } from './summary.js';
@@ -75,6 +75,7 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
         code,
         name: s.name,
         nameHi: s.nameHi,
+        nameTa: s.nameTa || null,
         helpline: s.helpline,
         tollFree: s.tollFree || null,
         portal: s.portal || null,
@@ -88,6 +89,7 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
       })),
       commodities: ent.commodities,
       cardTypes: CARD_TYPES,
+      languages: LANGUAGES,
       valueRsPerKg: ent.valueRsPerKg ?? null,
       currentMonth: currentMonth(),
     });
@@ -97,7 +99,7 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
     const { text, state } = req.body || {};
     if (typeof text !== 'string' || !text.trim()) throw new ValidationError('text is required', 'text');
     if (text.length > 1000) throw new ValidationError('text is too long (max 1000 characters)', 'text');
-    const out = parseUtterance(text, ent);
+    const out = parseUtterance(text, ent, state);
     res.json({ ...out, state: typeof state === 'string' && ent.states[state.toUpperCase()] ? state.toUpperCase() : null });
   });
 

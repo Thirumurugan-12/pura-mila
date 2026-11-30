@@ -36,6 +36,8 @@ test('api: config lists states and card types', async () => {
   const j = await (await fetch(base + '/api/config')).json();
   assert.ok(j.states.some((s) => s.code === 'UP' && s.helpline));
   assert.deepEqual(j.cardTypes, ['PHH', 'AAY']);
+  assert.deepEqual(j.languages, ['hi', 'en', 'ta']);
+  assert.ok(j.states.every((s) => s.nameTa));
   for (const st of j.states) {
     assert.equal(st.tollFree, ent.states[st.code].tollFree ?? null);
     assert.equal(st.complaintUrl, ent.states[st.code].complaintUrl ?? null);
@@ -86,4 +88,15 @@ test('api: root serves a page', async () => {
   const r = await fetch(base + '/');
   assert.equal(r.status, 200);
   assert.match(r.headers.get('content-type'), /html/);
+});
+
+test('api: TN SHORT check and Tamil parse', { skip: !ent.states.TN }, async () => {
+  const parsed = await (await post('/api/parse', { text: 'kadai number 214, anju per, irubathu kilo arisi kidaichuthu', state: 'TN' })).json();
+  assert.equal(parsed.members, 5);
+  assert.equal(parsed.received.rice, 20);
+  const c = await (await post('/api/check', { state: 'TN', cardType: 'PHH', members: 5, received: parsed.received, shopId: parsed.shopId })).json();
+  assert.equal(c.status, 'SHORT');
+  assert.ok(c.speech.ta && c.slip.sayThisTa && c.slip.monthLabelTa && c.slip.stateNameTa);
+  const sum = await (await fetch(base + '/api/shops/summary?state=TN')).json();
+  assert.equal(sum.shops[0].flag, 'RED');
 });

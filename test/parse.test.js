@@ -47,6 +47,26 @@ const CASES = [
   ['do kilo atta', { wheat: 2 }],
   ['हम 4 लोग हैं, डेढ़ किलो गेहूं, साढ़े सात किलो चावल', { members: 4, wheat: 1.5, rice: 7.5 }],
   ['ढाई किलो गेहूँ', { wheat: 2.5 }],
+  // Tamil script and Tanglish
+  ['kadai number 214, anju per, irubathu kilo arisi kidaichuthu', { shopId: '214', members: 5, rice: 20 }],
+  ['ஐந்து பேர், இருபது கிலோ அரிசி கிடைத்தது', { members: 5, rice: 20 }],
+  ['irubathi anju kilo arisi', { rice: 25 }],
+  ['இருபத்தி ஐந்து கிலோ அரிசி', { rice: 25 }],
+  ['இருபத்தைந்து கிலோ அரிசியும் பத்து கிலோ கோதுமையும்', { rice: 25, wheat: 10 }],
+  ['கடை எண் 214 இல் 15 கிலோ அரிசி', { shopId: '214', rice: 15 }],
+  ['rendu arai kilo kodhumai', { wheat: 2.5 }],
+  ['rendarai kilo arisi', { rice: 2.5 }],
+  ['arai kilo arisi', { rice: 0.5 }],
+  ['kudumbathula 4 per, muppathu kilo arisi', { members: 4, rice: 30 }],
+  ['அந்தியோதயா அட்டை, முப்பத்தைந்து கிலோ அரிசி', { cardType: 'AAY', rice: 35 }],
+  ['munnurimai card, naalu per, pathinanju kilo arisi, kodhumai kidaikkala', { cardType: 'PHH', members: 4, rice: 15, wheat: 0 }],
+  ['முன்னுரிமை அட்டை, மூன்று பேர்', { cardType: 'PHH', members: 3 }],
+  ['நான்கு பேர், ௨௦ கிலோ அரிசி', { members: 4, rice: 20 }],
+  ['oru kilo kodhumai', { wheat: 1 }],
+  ['naarpathi rendu kilo arisi', { rice: 42 }],
+  ['aimbathu kilo arisi', { rice: 50 }],
+  ['arisi pathinettu kilo, godhumai anju kilo', { rice: 18, wheat: 5 }],
+  ['ration kadai 77 la 3 per, 15 kg arisi', { shopId: '77', members: 3, rice: 15 }],
 ];
 
 for (const [text, exp] of CASES) {
@@ -84,4 +104,11 @@ test('parse: junk and empty input never throw', () => {
 
 test('tokenize: splits digits from units and maps Devanagari digits', () => {
   assert.deepEqual(tokenize('२०kg, चावल'), ['20', 'kg', 'चावल']);
+});
+
+test('parse: state-aware missing skips grains the state never gives', { skip: !ent.states.TN }, () => {
+  const tn = ent.states.TN;
+  const r = parseUtterance('munnurimai, 4 per, 20 kilo arisi', ent, 'TN');
+  const wheatGiven = tn.PHH.perPersonKg.wheat > 0 || tn.AAY.perHouseholdKg.wheat > 0;
+  assert.equal(r.missing.includes('wheat'), wheatGiven);
 });

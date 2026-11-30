@@ -1,6 +1,6 @@
 # Pura Mila? (पूरा मिला?) — did I get my full ration?
 
-**A voice-first check for India's ration (PDS) card holders.** Right after leaving the fair price shop, you say in Hindi or Hinglish what you got. Pura Mila? reads it back, checks it against your National Food Security Act entitlement with fixed rules in code, tells you aloud whether anything is short, and gives you a dated complaint slip with the exact sentence to say on the 1967 food helpline. Anonymous reports roll up into a per-shop transparency board for officials.
+**A voice-first check for India's ration (PDS) card holders.** Right after leaving the fair price shop, you say in Hindi, Hinglish, English or Tamil what you got. Pura Mila? reads it back, checks it against your National Food Security Act entitlement with fixed rules in code, tells you aloud whether anything is short, and gives you a dated complaint slip with the exact sentence to say on the 1967 food helpline. Anonymous reports roll up into a per-shop transparency board for officials.
 
 Built for **Scaler × Wispr Flow "India Runs on Voice", Round 2** (27–30 Nov 2026). Theme: **Public infrastructure and civic services**.
 
@@ -56,7 +56,7 @@ speech (browser Web Speech API, hi-IN)  ->  /api/parse   Hinglish/Hindi -> card 
 server/   parse.js (Hinglish parser) · rules.js (entitlement engine) · slip.js · store.js · summary.js · seed.js · index.js
 public/   index.html + app.js + speech.js (citizen app) · officer.html + officer.js · styles.css · fonts/ (Mukta, OFL)
 data/     entitlements.json · SOURCES.md · FACTS.md
-test/     75 tests (node:test)
+test/     98 tests (node:test)
 docs/     deck/Pura-Mila-deck.pdf · demo-script.md · screens/
 ```
 

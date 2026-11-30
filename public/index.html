@@ -4,250 +4,308 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>पूरा मिला? · Pura Mila — ration check by voice</title>
-  <meta name="description" content="Did you get your full PDS ration? Speak in Hindi and check in 30 seconds.">
+  <meta name="description" content="Did you get your full PDS ration? Speak in Hindi, English or Tamil and check in 30 seconds.">
   <meta name="theme-color" content="#0B5D3B">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/mukta-devanagari-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="पूरा मिला? होम / Pura Mila home">
-        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
-          <rect width="40" height="40" rx="11" fill="#0B5D3B"/>
-          <path d="M15.5 9.5h9l-1.6 3.6c4.6 2.3 7.6 6.9 7.6 12.1 0 4.6-4 7.3-10.5 7.3S9.5 29.8 9.5 25.2c0-5.2 3-9.8 7.6-12.1z" fill="#F6EBD0"/>
+  <a class="skip" href="#main" data-i18n-one="skip">Skip to content</a>
+  <div class="stage">
+
+    <!-- Desktop hero (hidden below 1024px) -->
+    <aside class="hero" aria-labelledby="heroTitle">
+      <div class="hero-brand">
+        <svg class="logo logo-hero" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#F6EBD0"/>
+          <path d="M15.5 9.5h9l-1.6 3.6c4.6 2.3 7.6 6.9 7.6 12.1 0 4.6-4 7.3-10.5 7.3S9.5 29.8 9.5 25.2c0-5.2 3-9.8 7.6-12.1z" fill="#0B5D3B"/>
           <path d="M16.2 13.2h7.6" stroke="#E0A100" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M15.2 24.2l3.4 3.4 6.4-6.8" fill="none" stroke="#0B5D3B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15.2 24.2l3.4 3.4 6.4-6.8" fill="none" stroke="#F6EBD0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="brand-text">
-          <span class="brand-hi">पूरा मिला?</span>
-          <span class="brand-en">Pura Mila · ration check</span>
-        </span>
-      </a>
-      <div class="top-right">
-        <span class="demo-badge" id="demoBadge" hidden>Demo</span>
-        <button class="icon-btn" id="muteBtn" type="button" aria-pressed="false" aria-label="आवाज़ बंद करें / Mute voice">
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-sound"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-mute"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </button>
+        <span class="hero-brand-en">Pura Mila</span>
       </div>
-    </header>
-    <div class="status-row">
-      <span class="status-chip" id="statusChip" title="Speech recognition and voice run in your browser">
-        <span class="dot" aria-hidden="true"></span><span id="statusText">Speech: browser · no key needed</span>
-      </span>
-    </div>
+      <h1 class="hero-title" id="heroTitle">पूरा मिला?</h1>
+      <p class="hero-promise" data-i18n="hero_promise"></p>
 
-    <main id="main">
-      <!-- 1. HOME -->
-      <section data-screen="home" class="screen" aria-labelledby="homeTitle">
-        <h1 id="homeTitle" tabindex="-1" data-focus>क्या आपको पूरा राशन मिला?
-          <span class="sub">Did you get your full ration? Check by voice in 30 seconds.</span>
-        </h1>
+      <svg class="hero-art" viewBox="0 0 420 260" role="img" aria-label="A ration sack on a weighing scale, with a voice wave">
+        <g fill="#9ED2B6">
+          <rect x="22" y="120" width="10" height="24" rx="5"/>
+          <rect x="42" y="104" width="10" height="56" rx="5"/>
+          <rect x="62" y="84" width="10" height="96" rx="5" fill="#E0A100"/>
+          <rect x="82" y="98" width="10" height="68" rx="5"/>
+          <rect x="102" y="74" width="10" height="116" rx="5" fill="#E0A100"/>
+          <rect x="122" y="96" width="10" height="72" rx="5"/>
+          <rect x="142" y="112" width="10" height="40" rx="5"/>
+          <rect x="162" y="124" width="10" height="16" rx="5"/>
+        </g>
+        <ellipse cx="300" cy="246" rx="112" ry="9" fill="#073F27"/>
+        <path d="M206 198h188l10 44H196z" fill="#F6EBD0"/>
+        <rect x="198" y="186" width="204" height="14" rx="7" fill="#E0A100"/>
+        <circle cx="300" cy="222" r="15" fill="#FFFFFF" stroke="#0B5D3B" stroke-width="3"/>
+        <path d="M300 222l8-7" stroke="#B42318" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="300" cy="222" r="2.6" fill="#0B5D3B"/>
+        <path d="M236 186c-10-40 6-76 34-88l-8-17h76l-8 17c28 12 44 48 34 88z" fill="#FBF4E2"/>
+        <path d="M262 81h76" stroke="#E0A100" stroke-width="8" stroke-linecap="round"/>
+        <g fill="#E8C66A"><ellipse cx="282" cy="74" rx="7" ry="4.5"/><ellipse cx="300" cy="70" rx="7" ry="4.5"/><ellipse cx="318" cy="74" rx="7" ry="4.5"/></g>
+        <path d="M252 150c30 8 66 8 96 0" fill="none" stroke="#E7DCC0" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="300" cy="132" r="24" fill="#0B5D3B"/>
+        <path d="M288 132.5l8.5 8.5 16-17" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g fill="#E8C66A"><ellipse cx="214" cy="240" rx="4" ry="2.6"/><ellipse cx="226" cy="243" rx="4" ry="2.6"/><ellipse cx="390" cy="241" rx="4" ry="2.6"/></g>
+      </svg>
 
-        <fieldset class="segmented" id="statePicker">
-          <legend>राज्य <span class="en">State</span></legend>
-          <!-- filled from /api/config -->
-        </fieldset>
+      <ul class="hero-points">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a3.5 3.5 0 0 0-3.5 3.5v5a3.5 3.5 0 0 0 7 0V7A3.5 3.5 0 0 0 12 3.5zM6 11.5a6 6 0 0 0 12 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span data-i18n="trust_forms"></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span data-i18n="trust_rules"></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span data-i18n="trust_private"></span></li>
+      </ul>
 
-        <div class="mic-wrap">
-          <button class="mic mic-lg" id="homeMic" type="button" aria-describedby="micHint">
-            <span class="ring" aria-hidden="true"></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-3.5 0h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <span class="sr-only">बोलिए / Speak</span>
-          </button>
-          <p class="mic-label" aria-hidden="true">बोलिए <span class="en">Speak</span></p>
-          <p class="hint" id="micHint">जैसे: “पात्र गृहस्थी कार्ड, 5 लोग, 14 किलो चावल और 9 किलो गेहूँ मिला”
-            <span class="en">Say your card type, members and what you received.</span></p>
-        </div>
+      <div class="hero-help">
+        <h2 data-i18n="helplines"></h2>
+        <ul id="heroHelplines"></ul>
+      </div>
+    </aside>
 
-        <div class="notice" id="homeNotice" role="status" hidden></div>
-
-        <div class="btn-row">
-          <button class="btn btn-secondary" id="typeBtn" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h1.5M9.5 10H11M13 10h1.5M16.5 10H18M7 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <span>टाइप करें <span class="en">Type instead</span></span>
-          </button>
-          <button class="btn btn-accent" id="demoBtn" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-            <span>60 सेकंड डेमो <span class="en">60-second demo</span></span>
-          </button>
-        </div>
-        <div class="demo-pick" aria-label="Demo cases">
-          <span class="demo-pick-label">डेमो <span class="en">Demo cases</span></span>
-          <button type="button" class="pill" data-demo="0">PHH · 2 किलो कम</button>
-          <button type="button" class="pill" data-demo="1">AAY · पूरा मिला</button>
-          <button type="button" class="pill" data-demo="2">दुकान 214 · कम</button>
-        </div>
-
-        <ul class="trust">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            कोई नाम, फ़ोन या लॉगिन नहीं <span class="en">No name, no phone, no login</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            सरकारी नियम के अनुसार हिसाब <span class="en">Based on published NFSA entitlements</span></li>
-        </ul>
-      </section>
-
-      <!-- 2-3. CONVERSATION: listen, chips, follow-ups, read-back -->
-      <section data-screen="talk" class="screen" aria-labelledby="talkTitle" hidden>
-        <ol class="steps" aria-label="Progress">
-          <li data-step="1">बताइए<span class="en">Tell</span></li>
-          <li data-step="2">पुष्टि<span class="en">Confirm</span></li>
-          <li data-step="3">नतीजा<span class="en">Result</span></li>
-        </ol>
-
-        <div class="bubble">
-          <svg class="bubble-ava" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="20" fill="#E6F0EA"/><path d="M15.5 9.5h9l-1.6 3.6c4.6 2.3 7.6 6.9 7.6 12.1 0 4.6-4 7.3-10.5 7.3S9.5 29.8 9.5 25.2c0-5.2 3-9.8 7.6-12.1z" fill="#0B5D3B"/><path d="M15.2 24.2l3.4 3.4 6.4-6.8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <h2 id="talkTitle" tabindex="-1" data-focus aria-live="polite">
-            <span id="qHi">बताइए, आपको क्या मिला?</span>
-            <span class="sub" id="qEn">Tell us what you received.</span>
-          </h2>
-        </div>
-
-        <div class="heard" id="heardBox" aria-live="polite">
-          <span class="heard-label">सुना गया <span class="en">Heard</span></span>
-          <p id="heard" class="heard-text is-empty">…</p>
-        </div>
-
-        <div class="chips" id="chips" role="group" aria-label="समझी गई जानकारी / What we understood"></div>
-        <p class="chips-hint" id="chipsHint" hidden>बदलने के लिए किसी भी चीज़ पर टैप करें <span class="en">Tap any item to change it</span></p>
-
-        <div class="notice" id="talkNotice" role="status" hidden></div>
-
-        <div class="options" id="options" hidden></div>
-
-        <div class="confirm-row" id="confirmRow" hidden>
-          <button class="btn btn-primary btn-big" id="yesBtn" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>हाँ, सही है <span class="en">Yes, confirm</span></span>
-          </button>
-          <button class="btn btn-secondary" id="noBtn" type="button">
-            <span>नहीं, बदलें <span class="en">No, change</span></span>
-          </button>
-        </div>
-
-        <div class="answer" id="answerArea">
-          <div class="mic-inline">
-            <button class="mic mic-md" id="talkMic" type="button" aria-label="बोलिए / Tap to speak">
-              <span class="ring" aria-hidden="true"></span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-3.5 0h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            </button>
-            <p class="mic-state" id="micState" aria-live="polite">बोलने के लिए टैप करें <span class="en">Tap to speak</span></p>
-          </div>
-          <form class="type-form" id="typeForm" autocomplete="off">
-            <label for="typeInput" class="sr-only">जवाब टाइप करें / Type your answer</label>
-            <input id="typeInput" name="answer" type="text" enterkeyhint="send"
-                   placeholder="या यहाँ टाइप करें… / or type here">
-            <button class="btn btn-primary btn-send" type="submit" aria-label="भेजें / Send">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </form>
-        </div>
-
-        <div class="busy" id="busy" hidden><span class="spinner" aria-hidden="true"></span> <span>हिसाब लगा रहे हैं… <span class="en">Checking…</span></span></div>
-
-        <button class="link-btn" type="button" data-action="home">← शुरू से <span class="en">Start over</span></button>
-      </section>
-
-      <!-- 4. RESULT -->
-      <section data-screen="result" class="screen" aria-labelledby="resultTitle" hidden>
-        <div class="verdict" id="verdict">
-          <div class="verdict-icon" id="verdictIcon" aria-hidden="true"></div>
-          <h2 id="resultTitle" tabindex="-1" data-focus>
-            <span id="verdictHi"></span>
-            <span class="sub" id="verdictEn"></span>
-          </h2>
-          <p class="money" id="money" hidden></p>
-        </div>
-
-        <div class="card">
-          <h3>हक़ बनाम मिला <span class="en">Entitled vs received</span></h3>
-          <div id="bars" class="bars"></div>
-          <div class="legend" aria-hidden="true">
-            <span><i class="sw sw-ent"></i>मिलना था · Entitled</span>
-            <span><i class="sw sw-rec"></i>मिला · Received</span>
-          </div>
-        </div>
-
-        <p class="spoken" id="spokenHi"></p>
-
-        <div class="stack">
-          <button class="btn btn-primary btn-big" id="toSlipBtn" type="button"></button>
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="replayBtn" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              <span>फिर सुनें <span class="en">Hear again</span></span></button>
-            <button class="btn btn-secondary" type="button" data-action="home"><span>नई जाँच <span class="en">New check</span></span></button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. SLIP -->
-      <section data-screen="slip" class="screen" aria-labelledby="slipTitle" hidden>
-        <article class="slip" id="slip">
-          <header class="slip-head">
-            <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0B5D3B"/><path d="M15.5 9.5h9l-1.6 3.6c4.6 2.3 7.6 6.9 7.6 12.1 0 4.6-4 7.3-10.5 7.3S9.5 29.8 9.5 25.2c0-5.2 3-9.8 7.6-12.1z" fill="#F6EBD0"/><path d="M15.2 24.2l3.4 3.4 6.4-6.8" fill="none" stroke="#0B5D3B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <div>
-              <h2 id="slipTitle" tabindex="-1" data-focus>राशन शिकायत पर्ची <span class="sub">Ration complaint slip</span></h2>
-            </div>
-          </header>
-          <dl class="slip-meta" id="slipMeta"></dl>
-          <table class="slip-table" id="slipTable"></table>
-          <div class="say">
-            <h3>यह बोलें / दिखाएँ <span class="en">Say or show this</span></h3>
-            <p class="say-hi" id="sayHi"></p>
-            <p class="say-en" id="sayEn"></p>
-          </div>
-          <p class="slip-foot" id="slipFoot"></p>
-        </article>
-
-        <div class="stack no-print">
-          <a class="btn btn-primary btn-big" id="callBtn" href="tel:1967">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 .5 1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5.5 3c0 1-1 2-2 2C10 19.5 4.5 14 4.5 5.5c0-1 1-2 2-2z" fill="currentColor"/></svg>
-            <span>हेल्पलाइन पर कॉल करें <span class="en" id="callEn">Call 1967</span></span>
+    <!-- The app -->
+    <div class="shell">
+      <header class="band">
+        <div class="band-row">
+          <a class="brand" href="./" aria-label="पूरा मिला? — Pura Mila">
+            <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+              <rect width="40" height="40" rx="11" fill="#F6EBD0"/>
+              <path d="M15.5 9.5h9l-1.6 3.6c4.6 2.3 7.6 6.9 7.6 12.1 0 4.6-4 7.3-10.5 7.3S9.5 29.8 9.5 25.2c0-5.2 3-9.8 7.6-12.1z" fill="#0B5D3B"/>
+              <path d="M16.2 13.2h7.6" stroke="#E0A100" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M15.2 24.2l3.4 3.4 6.4-6.8" fill="none" stroke="#F6EBD0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="brand-text">
+              <span class="brand-hi">पूरा मिला?</span>
+              <span class="brand-en" data-i18n-one="brand_sub">Ration check</span>
+            </span>
           </a>
-          <div class="btn-row">
-            <a class="btn btn-secondary" id="tollBtn" href="#" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 .5 1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5.5 3c0 1-1 2-2 2C10 19.5 4.5 14 4.5 5.5c0-1 1-2 2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-              <span>टोल-फ़्री <span class="en" id="tollNum">Toll-free</span></span></a>
-            <a class="btn btn-secondary" id="complaintBtn" href="#" target="_blank" rel="noopener" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5H19.5V10.5M19 5l-8 8M10 5.5H5.5v13h13V14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>ऑनलाइन शिकायत <span class="en">Complaint portal</span></span></a>
-          </div>
-          <div class="btn-row">
-            <a class="btn btn-secondary" id="waBtn" href="#" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l.8-1.6-2-1-1 .9a5 5 0 0 1-2.6-2.6l.9-1-1-2z" fill="currentColor"/></svg>
-              <span>WhatsApp <span class="en">Share</span></span></a>
-            <button class="btn btn-secondary" id="printBtn" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.5h10V8M7 17H4.5V9.5h15V17H17M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-              <span>प्रिंट / PDF <span class="en">Print</span></span></button>
-          </div>
-
-          <div class="consent card" id="consent">
-            <h3>दूसरों की मदद करें <span class="en">Help others in your area</span></h3>
-            <p>सिर्फ़ दुकान नंबर, महीना और किलो सहेजे जाते हैं — <strong>कोई नाम नहीं, कोई फ़ोन नहीं</strong>।
-              <span class="en">Only shop number, month and kg are stored. No name, no phone.</span></p>
-            <button class="btn btn-accent btn-big" id="saveBtn" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-              <span>सहेजें — बिना नाम, बिना फ़ोन <span class="en">Save to help others — no name, no phone</span></span>
+          <div class="band-actions">
+            <span class="demo-badge" id="demoBadge" data-i18n-one="demo_badge" hidden>Demo</span>
+            <button class="icon-btn" id="muteBtn" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-sound"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-mute"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             </button>
-            <p class="saved" id="savedMsg" role="status" hidden></p>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-secondary" type="button" data-action="result"><span>← नतीजा <span class="en">Back to result</span></span></button>
-            <button class="btn btn-secondary" type="button" data-action="home"><span>नई जाँच <span class="en">New check</span></span></button>
           </div>
         </div>
-      </section>
-    </main>
+        <div class="band-row band-row-2">
+          <div class="lang-switch" id="langSwitch" role="radiogroup" aria-label="Language / भाषा / மொழி"></div>
+          <span class="status-chip" id="statusChip">
+            <span class="dot" aria-hidden="true"></span><span id="statusText" data-i18n-one="status">Speech: browser · no key needed</span>
+          </span>
+        </div>
+      </header>
 
-    <footer class="foot no-print">
-      <a href="officer.html" class="foot-link">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        अधिकारियों के लिए <span class="en">For officials — shop transparency board</span> →</a>
-      <p class="foot-note">खाद्य हेल्पलाइन <a href="tel:1967">1967</a> · Built for “India Runs on Voice”</p>
-    </footer>
+      <main id="main">
+        <!-- 1. HOME -->
+        <section data-screen="home" class="screen" aria-labelledby="homeTitle">
+          <h1 id="homeTitle" class="display" tabindex="-1" data-focus>
+            <span data-i18n-one="home_title"></span>
+            <span class="lead" data-i18n="home_lead"></span>
+          </h1>
+
+          <fieldset class="segmented" id="statePicker">
+            <legend data-i18n="state"></legend>
+            <div class="seg" id="stateSeg"></div>
+          </fieldset>
+
+          <div class="mic-wrap">
+            <button class="mic mic-lg" id="homeMic" type="button" aria-describedby="micHint">
+              <span class="halo" aria-hidden="true"></span>
+              <svg class="mic-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-3.5 0h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span class="sr-only" data-i18n-one="speak">Speak</span>
+            </button>
+            <p class="mic-label" aria-hidden="true" data-i18n="speak"></p>
+            <p class="hint" id="micHint" data-i18n="mic_hint"></p>
+          </div>
+
+          <div class="notice" id="homeNotice" role="status" hidden></div>
+
+          <div class="btn-row home-actions">
+            <button class="btn btn-secondary" id="typeBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h1.5M9.5 10H11M13 10h1.5M16.5 10H18M7 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span data-i18n="type_instead"></span>
+            </button>
+            <button class="btn btn-primary" id="demoBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+              <span data-i18n="demo_btn"></span>
+            </button>
+          </div>
+          <div class="demo-pick" role="group" aria-labelledby="demoPickLabel">
+            <span class="demo-pick-label" id="demoPickLabel" data-i18n-one="demo_cases"></span>
+            <button type="button" class="pill" data-demo="0">PHH · 2 kg</button>
+            <button type="button" class="pill" data-demo="1">AAY · Full</button>
+            <button type="button" class="pill" data-demo="2">UP · 214</button>
+            <button type="button" class="pill" data-demo="3"><span lang="ta">தமிழ்</span> · TN 2207</button>
+          </div>
+
+          <ul class="trust">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span data-i18n="trust_private"></span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span data-i18n="trust_rules"></span></li>
+          </ul>
+        </section>
+
+        <!-- 2-3. CONVERSATION -->
+        <section data-screen="talk" class="screen" aria-labelledby="talkTitle" hidden>
+          <ol class="steps" data-i18n-attr="aria-label:progress">
+            <li data-step="1" data-i18n="step_tell"></li>
+            <li data-step="2" data-i18n="step_confirm"></li>
+            <li data-step="3" data-i18n="step_result"></li>
+          </ol>
+
+          <div class="ask">
+            <h2 id="talkTitle" tabindex="-1" data-focus aria-live="polite">
+              <span id="qPrimary"></span>
+              <span class="en" id="qSecondary"></span>
+            </h2>
+          </div>
+
+          <div class="heard" id="heardBox">
+            <span class="heard-label" data-i18n="heard"></span>
+            <p id="heard" class="heard-text is-empty" aria-live="polite">…</p>
+          </div>
+
+          <div class="chips" id="chips" role="group" data-i18n-attr="aria-label:understood"></div>
+          <p class="chips-hint" id="chipsHint" data-i18n="chips_hint" hidden></p>
+
+          <div class="notice" id="talkNotice" role="status" hidden></div>
+
+          <div class="options" id="options" hidden></div>
+
+          <div class="confirm-row" id="confirmRow" hidden>
+            <button class="btn btn-primary btn-big" id="yesBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-i18n="yes_confirm"></span>
+            </button>
+            <button class="btn btn-secondary" id="noBtn" type="button"><span data-i18n="no_change"></span></button>
+          </div>
+
+          <div class="answer" id="answerArea">
+            <div class="mic-inline">
+              <button class="mic mic-md" id="talkMic" type="button" aria-pressed="false" data-i18n-attr="aria-label:tap_to_speak">
+                <span class="halo" aria-hidden="true"></span>
+                <svg class="mic-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-3.5 0h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              </button>
+              <p class="mic-state" id="micState" aria-live="polite"></p>
+            </div>
+            <form class="type-form" id="typeForm" autocomplete="off">
+              <label for="typeInput" class="sr-only" data-i18n-one="answer_label">Type your answer</label>
+              <input id="typeInput" name="answer" type="text" enterkeyhint="send">
+              <button class="btn btn-primary btn-send" type="submit" data-i18n-attr="aria-label:send">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </form>
+          </div>
+
+          <div class="busy" id="busy" hidden><span class="spinner" aria-hidden="true"></span> <span data-i18n="checking"></span></div>
+
+          <button class="link-btn" type="button" data-action="home"><span aria-hidden="true">←</span> <span data-i18n="start_over"></span></button>
+        </section>
+
+        <!-- 4. RESULT -->
+        <section data-screen="result" class="screen screen-result" aria-labelledby="resultTitle" hidden>
+          <div class="verdict" id="verdict">
+            <div class="verdict-icon" id="verdictIcon" aria-hidden="true"></div>
+            <h2 id="resultTitle" tabindex="-1" data-focus></h2>
+            <p class="verdict-sub" id="verdictSub"></p>
+            <p class="money" id="money" hidden></p>
+          </div>
+
+          <div class="result-body">
+            <div class="card">
+              <h3 data-i18n="entitled_vs"></h3>
+              <div id="bars" class="bars"></div>
+              <div class="legend" aria-hidden="true">
+                <span><i class="sw sw-ent"></i><span data-i18n-one="entitled"></span></span>
+                <span><i class="sw sw-rec"></i><span data-i18n-one="received"></span></span>
+              </div>
+            </div>
+
+            <p class="spoken" id="spoken"></p>
+
+            <div class="stack">
+              <button class="btn btn-primary btn-big" id="toSlipBtn" type="button"></button>
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="replayBtn" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <span data-i18n="hear_again"></span></button>
+                <button class="btn btn-secondary" type="button" data-action="home"><span data-i18n="new_check"></span></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. SLIP -->
+        <section data-screen="slip" class="screen" aria-labelledby="slipTitle" hidden>
+          <article class="slip" id="slip">
+            <header class="slip-head">
+              <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0B5D3B"/><path d="M15.5 9.5h9l-1.6 3.6c4.6 2.3 7.6 6.9 7.6 12.1 0 4.6-4 7.3-10.5 7.3S9.5 29.8 9.5 25.2c0-5.2 3-9.8 7.6-12.1z" fill="#F6EBD0"/><path d="M15.2 24.2l3.4 3.4 6.4-6.8" fill="none" stroke="#0B5D3B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h2 id="slipTitle" tabindex="-1" data-focus data-i18n="slip_title"></h2>
+            </header>
+            <dl class="slip-meta" id="slipMeta"></dl>
+            <table class="slip-table" id="slipTable"></table>
+            <div class="say">
+              <h3 data-i18n="say_this"></h3>
+              <p class="say-main" id="sayMain"></p>
+              <p class="say-alt" id="sayAlt"></p>
+            </div>
+            <p class="slip-foot" id="slipFoot"></p>
+          </article>
+
+          <div class="stack no-print">
+            <a class="btn btn-primary btn-big" id="callBtn" href="tel:1967">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 .5 1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5.5 3c0 1-1 2-2 2C10 19.5 4.5 14 4.5 5.5c0-1 1-2 2-2z" fill="currentColor"/></svg>
+              <span id="callLabel"></span>
+            </a>
+            <div class="btn-row">
+              <a class="btn btn-secondary" id="tollBtn" href="#" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 .5 1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5.5 3c0 1-1 2-2 2C10 19.5 4.5 14 4.5 5.5c0-1 1-2 2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                <span><span data-i18n-one="toll_free"></span><span class="en" id="tollNum"></span></span></a>
+              <a class="btn btn-secondary" id="complaintBtn" href="#" target="_blank" rel="noopener" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5H19.5V10.5M19 5l-8 8M10 5.5H5.5v13h13V14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-i18n="complaint_portal"></span></a>
+            </div>
+            <div class="btn-row">
+              <a class="btn btn-secondary" id="waBtn" href="#" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l.8-1.6-2-1-1 .9a5 5 0 0 1-2.6-2.6l.9-1-1-2z" fill="currentColor"/></svg>
+                <span data-i18n="whatsapp"></span></a>
+              <button class="btn btn-secondary" id="printBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.5h10V8M7 17H4.5V9.5h15V17H17M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                <span data-i18n="print"></span></button>
+            </div>
+
+            <div class="consent" id="consent">
+              <h3 data-i18n="help_others"></h3>
+              <p data-i18n="help_others_body"></p>
+              <button class="btn btn-green btn-big" id="saveBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                <span data-i18n="save_btn"></span>
+              </button>
+              <p class="saved" id="savedMsg" role="status" hidden></p>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary" type="button" data-action="result"><span aria-hidden="true">←</span><span data-i18n="back_result"></span></button>
+              <button class="btn btn-secondary" type="button" data-action="home"><span data-i18n="new_check"></span></button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="foot no-print">
+        <a href="officer.html" class="foot-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span data-i18n="for_officials"></span></a>
+        <p class="foot-note"><span data-i18n-one="food_helpline"></span> <a href="tel:1967">1967</a> · India Runs on Voice</p>
+      </footer>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

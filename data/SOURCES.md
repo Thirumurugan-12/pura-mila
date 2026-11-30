@@ -35,3 +35,11 @@ Helplines (official): the UP Food & Civil Supplies home page https://fcs.up.gov.
 - Bihar Lok Shikayat / CM helpline URL for PDS complaints. A third-party site mentions it, but I did not open the official page.
 - Any official district-wise split order for UP. A Feb 2026 DFPD letter also mentions UP getting coarse grains in place of some wheat/rice, so the monthly basket can change: https://dfpd.gov.in/WriteReadData/Allocation/da284af0-99df-4ec6-a76e-627b7bfa5d27_Revised%20allocation%20of%20food%20grains%20to%20Uttar%20Pradesh%20for%20February001.pdf
 - Pending policy change: the draft NFS (Amendment) Bill 2026 proposes 7 kg per AAY person, capped at 35 kg per household. It is a proposal only, not in force. https://www.downtoearth.org.in/food/indias-poorest-ration-card-holders-may-see-cereal-quota-tied-to-family-size-under-new-draft-law
+
+## Tamil Nadu: `verified: false` (added by backend agent, quick check)
+- Model: **NFSA only**. PHH gets **5 kg rice per person** and AAY gets **35 kg rice per card**, free, with wheat 0 in the default split.
+  - TN Food & Consumer Protection Dept policy note 2024-25: https://cms.tn.gov.in/cms_migrated/document/docfiles/foodcp_e_pn_2024_25.pdf ("all rice cardholders are eligible for 5 kg of rice per person (including children) per month"; "AAY cardholders can draw 35 kg of rice per card").
+  - TN DES Civil Supplies 2022-23 table: https://des.tn.gov.in/sites/default/files/2023-05/civilsupplies.pdf
+- Wheat is given free **in lieu of rice**: up to 10 kg per card in Chennai and district HQs, 5 kg elsewhere. TNCSC: https://tncsc.tn.gov.in/en/PDS.html. This is why `variesByDistrict: true` and the status is total-based.
+- Not modelled: TN's universal-PDS floors (1 unit 12 kg … 3-4 units 20 kg, per TNCSC). Small cards can legitimately get more than 5 kg x members, which shows up as OVER.
+- Helplines: **1967** and toll-free **1800-425-5901**, listed on the Krishnagiri district page https://krishnagiri.nic.in/departments/civil-supplies-and-consumer-protection/ and in the NFSA state listing https://www.nfsa.gov.in/State/TN. Portal and complaint: https://www.tnpds.gov.in

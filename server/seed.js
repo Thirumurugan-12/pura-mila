@@ -1,6 +1,6 @@
 // Demo reports so the officer view has something to show on first start.
-// 5 UP shops + 2 Bihar shops, ~40 reports in the current month.
-// Two shops are clearly RED, one AMBER, the rest OK. All marked demo:true.
+// 5 UP, 2 Bihar and 2 Tamil Nadu shops, ~50 reports in the current month.
+// Three shops are clearly RED (two UP, one TN), one AMBER, the rest OK. All marked demo:true.
 import { randomUUID } from 'node:crypto';
 import { checkReceipt } from './rules.js';
 import { currentMonth, makeRefId } from './slip.js';
@@ -14,6 +14,8 @@ export const DEMO_SHOPS = [
   { state: 'UP', shopId: '519', reports: 5, short: 1, shortKg: [1, 1] },
   { state: 'BR', shopId: '1021', reports: 5, short: 0, shortKg: [0, 0] },
   { state: 'BR', shopId: '1187', reports: 5, short: 1, shortKg: [2, 2] },
+  { state: 'TN', shopId: '2207', reports: 6, short: 4, shortKg: [3, 5] },
+  { state: 'TN', shopId: '2315', reports: 5, short: 0, shortKg: [0, 0] },
 ];
 
 // Small deterministic PRNG so the demo looks the same on every machine.
@@ -73,10 +75,15 @@ export function buildDemoReports(ent, now = new Date()) {
   return out.sort((a, b) => a.ts.localeCompare(b.ts));
 }
 
-/** Seed only when the store is empty. Returns the number of reports added. */
+/**
+ * Seed demo data when the store is empty, or for any state that has no reports
+ * at all yet (e.g. a state added to data/entitlements.json later).
+ * Returns the number of reports added.
+ */
 export function seedIfEmpty(store, ent, now = new Date()) {
-  if (store.count() > 0) return 0;
-  const reports = buildDemoReports(ent, now);
-  store.addMany(reports);
+  const existing = store.list();
+  const haveStates = new Set(existing.map((r) => r.state));
+  const reports = buildDemoReports(ent, now).filter((r) => existing.length === 0 || !haveStates.has(r.state));
+  if (reports.length) store.addMany(reports);
   return reports.length;
 }

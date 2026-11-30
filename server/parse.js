@@ -4,17 +4,17 @@
 
 // ---------- normalisation ----------
 
-const DEVANAGARI_DIGITS = '०१२३४५६७८९';
 
 /** Normalise a Devanagari/Latin string so dictionary lookups are stable. */
 export function normWord(s) {
   return String(s)
     .normalize('NFC')
     .toLowerCase()
-    .replace(/[०-९]/g, (d) => String(DEVANAGARI_DIGITS.indexOf(d)))
-    .replace(/ँ/g, 'ं') // chandrabindu -> anusvara (पाँच == पांच)
-    .replace(/़/g, '') // drop nukta (ड़ == ड, ढ़ == ढ)
-    .replace(/[​-‍﻿]/g, ''); // zero-width joiners
+    .replace(/[\u0966-\u096F]/g, (d) => String(d.charCodeAt(0) - 0x0966)) // Devanagari digits
+    .replace(/[\u0BE6-\u0BEF]/g, (d) => String(d.charCodeAt(0) - 0x0be6)) // Tamil digits
+    .replace(/\u0901/g, '\u0902') // chandrabindu -> anusvara (पाँच == पांच)
+    .replace(/\u093C/g, '') // drop nukta (ड़ == ड, ढ़ == ढ)
+    .replace(/[\u200B-\u200D\uFEFF]/g, ''); // zero-width joiners
 }
 
 // ---------- number words ----------
@@ -78,15 +78,73 @@ const NUMBER_SPELLINGS = {
 const ENGLISH_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50 };
 const ENGLISH_UNITS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
 
+// Tamil script + Tanglish, 1-19 and round tens. 21-49 are built below.
+const TAMIL_SPELLINGS = {
+  0: ['poojyam', 'பூஜ்யம்', 'பூஜ்ஜியம்'],
+  1: ['onnu', 'ondru', 'onru', 'oru', 'ஒன்று', 'ஒண்ணு', 'ஒரு'],
+  2: ['rendu', 'randu', 'irandu', 'erandu', 'irendu', 'இரண்டு', 'ரெண்டு'],
+  3: ['moonu', 'munu', 'moondru', 'mundru', 'moonru', 'மூன்று', 'மூணு'],
+  4: ['naalu', 'nalu', 'naangu', 'nangu', 'naanku', 'நான்கு', 'நாலு'],
+  5: ['anju', 'anji', 'ainthu', 'aindhu', 'ainju', 'ஐந்து', 'அஞ்சு', 'அஞ்சி'],
+  6: ['aaru', 'aru', 'ஆறு'],
+  7: ['ezhu', 'elu', 'yezhu', 'ezu', 'ஏழு'],
+  8: ['ettu', 'yettu', 'எட்டு'],
+  9: ['onbathu', 'onpathu', 'ombodhu', 'ombathu', 'onbadhu', 'ஒன்பது'],
+  10: ['pathu', 'paththu', 'padhu', 'பத்து'],
+  11: ['pathinonnu', 'pathinondru', 'pathinoru', 'பதினொன்று', 'பதினொரு', 'பதினொண்ணு'],
+  12: ['panirendu', 'pannirendu', 'pannirandu', 'panirandu', 'பன்னிரண்டு', 'பன்னெண்டு'],
+  13: ['pathimoonu', 'pathinmoondru', 'pathimunu', 'பதின்மூன்று', 'பதிமூணு'],
+  14: ['pathinaalu', 'pathinangu', 'pathinaangu', 'பதினான்கு', 'பதினாலு'],
+  15: ['pathinanju', 'pathinainthu', 'pathinaindhu', 'பதினைந்து', 'பதினஞ்சு'],
+  16: ['pathinaaru', 'pathinaru', 'பதினாறு'],
+  17: ['pathinezhu', 'pathinelu', 'பதினேழு'],
+  18: ['pathinettu', 'பதினெட்டு'],
+  19: ['pathonbathu', 'pathombodhu', 'pathonpathu', 'பத்தொன்பது'],
+  20: ['irubathu', 'irupathu', 'iruvathu', 'irubadhu', 'இருபது'],
+  30: ['muppathu', 'muppadhu', 'mupathu', 'முப்பது'],
+  40: ['naarpathu', 'narpathu', 'naapathu', 'naarbathu', 'நாற்பது'],
+  50: ['aimbathu', 'ambathu', 'aimpathu', 'aimbadhu', 'ஐம்பது'],
+};
+// Tens stems used in compounds: "irubathi anju", "இருபத்தி ஐந்து", fused "இருபத்தைந்து".
+const TAMIL_TENS_STEMS = {
+  20: { latin: ['irubath', 'irupath', 'iruvath'], ta: 'இருபத்' },
+  30: { latin: ['muppath', 'mupath'], ta: 'முப்பத்' },
+  40: { latin: ['naarpath', 'narpath', 'naarbath'], ta: 'நாற்பத்' },
+};
+const TAMIL_FUSED_LATIN = { onnu: 1, ondru: 1, irendu: 2, irandu: 2, umoonu: 3, imoonu: 3, unaalu: 4, inaalu: 4, anju: 5, ianju: 5, iyanju: 5, aaru: 6, iyaaru: 6, ezhu: 7, iyezhu: 7, ettu: 8, iyettu: 8, onbathu: 9, ombodhu: 9 };
+const TAMIL_FUSED_TA = { 'தொன்று': 1, 'திரண்டு': 2, 'துமூன்று': 3, 'துநான்கு': 4, 'தைந்து': 5, 'தஞ்சு': 5, 'தாறு': 6, 'தேழு': 7, 'தெட்டு': 8, 'தொன்பது': 9 };
+
 const NUMBER_WORDS = new Map();
-for (const [v, words] of Object.entries(NUMBER_SPELLINGS)) {
-  for (const w of words) if (!w.includes(' ')) NUMBER_WORDS.set(normWord(w), Number(v));
+for (const spellings of [NUMBER_SPELLINGS, TAMIL_SPELLINGS]) {
+  for (const [v, words] of Object.entries(spellings)) {
+    for (const w of words) if (!w.includes(' ')) NUMBER_WORDS.set(normWord(w), Number(v));
+  }
 }
+// "irubathi" / "இருபத்தி" style tens prefixes, followed by a unit word (1-9)
+const TENS_PREFIX = new Map();
+for (const [tens, { latin, ta }] of Object.entries(TAMIL_TENS_STEMS)) {
+  const t = Number(tens);
+  for (const stem of latin) {
+    for (const [suf, u] of Object.entries(TAMIL_FUSED_LATIN)) NUMBER_WORDS.set(stem + suf, t + u);
+    for (const j of ['i', 'hi', 'thi', 'tu']) TENS_PREFIX.set(stem + j, t);
+  }
+  for (const [suf, u] of Object.entries(TAMIL_FUSED_TA)) NUMBER_WORDS.set(normWord(ta + suf), t + u);
+  for (const j of ['தி', 'து']) TENS_PREFIX.set(normWord(ta + j), t);
+}
+// Round Tamil tens that may also be followed by a unit word ("irubathu anju").
+const TENS_JOINERS = new Set(['irubathu', 'irupathu', 'muppathu', 'naarpathu', 'இருபது', 'முப்பது', 'நாற்பது'].map(normWord));
+
+// Tamil halves: "arai" = 0.5, "X arai" = X + 0.5, fused "rendarai" = 2.5.
+const HALF_SUFFIX = new Set(['arai', 'அரை'].map(normWord));
+for (const [w, v] of Object.entries({
+  onnarai: 1.5, onrarai: 1.5, rendarai: 2.5, randarai: 2.5, moonarai: 3.5, moondrarai: 3.5, naalarai: 4.5, naangarai: 4.5, anjarai: 5.5, aintharai: 5.5,
+  'ஒன்றரை': 1.5, 'இரண்டரை': 2.5, 'ரெண்டரை': 2.5, 'மூன்றரை': 3.5, 'நான்கரை': 4.5, 'நாலரை': 4.5, 'ஐந்தரை': 5.5,
+})) NUMBER_WORDS.set(normWord(w), v);
 
 // Words that are numbers but also common non-number words ("do" = give,
 // "sat", "tera" = your, "bara" = big). Only treated as numbers when followed
 // by a unit, a member word or a commodity.
-const AMBIGUOUS_NUMBER_WORDS = new Set(['do', 'doh', 'tin', 'sat', 'tera', 'bara', 'bis', 'ath', 'pach', 'tis', 'one', 'छ', 'छे'].map(normWord));
+const AMBIGUOUS_NUMBER_WORDS = new Set(['do', 'doh', 'tin', 'sat', 'tera', 'bara', 'bis', 'ath', 'pach', 'tis', 'one', 'छ', 'छे', 'oru', 'aru', 'elu', 'anji', 'ஒரு'].map(normWord));
 
 const FRACTION_WORDS = new Map(
   [
@@ -111,32 +169,47 @@ const toSet = (arr) => new Set(arr.map(normWord));
 const UNIT_WORDS = toSet([
   'kg', 'kgs', 'kilo', 'kilos', 'kila', 'keelo', 'kilogram', 'kilograms', 'kilogramme', 'kelo',
   'किलो', 'किलोग्राम', 'किग्रा', 'केजी', 'कीलो',
+  'கிலோ', 'கிலோவும்', 'கிலோவுக்கு', 'kilovum',
 ]);
-const GRAM_WORDS = toSet(['gram', 'grams', 'gm', 'gms', 'ग्राम']);
+const GRAM_WORDS = toSet(['gram', 'grams', 'gm', 'gms', 'ग्राम', 'கிராம்']);
 
 const MEMBER_WORDS = toSet([
   'log', 'logon', 'logo', 'loge', 'members', 'member', 'sadasya', 'sadsya', 'naam', 'name', 'names',
   'vyakti', 'vyaktiyon', 'jan', 'jane', 'people', 'persons', 'person', 'unit', 'units', 'yunit',
   'लोग', 'लोगों', 'लोगो', 'सदस्य', 'नाम', 'व्यक्ति', 'जन', 'जने', 'यूनिट', 'मेंबर', 'मेम्बर',
+  'per', 'peru', 'pear', 'nabar', 'nabargal', 'உறுப்பினர்', 'பேர்', 'பேரு', 'நபர்', 'நபர்கள்', 'பெயர்',
 ]);
-const FAMILY_WORDS = toSet(['parivar', 'pariwar', 'family', 'ghar', 'members', 'member', 'sadasya', 'परिवार', 'घर', 'सदस्य']);
+const FAMILY_WORDS = toSet([
+  'parivar', 'pariwar', 'family', 'ghar', 'members', 'member', 'sadasya', 'परिवार', 'घर', 'सदस्य',
+  'kudumbam', 'kudumbathula', 'kudumbathil', 'kudumbathile', 'kudumbathla', 'veetla', 'veetil', 'veettula',
+  'குடும்பம்', 'குடும்பத்தில்', 'குடும்பத்துல', 'வீட்டில்', 'வீட்டுல',
+]);
 
 const SHOP_WORDS = toSet([
   'dukaan', 'dukan', 'dukkan', 'dookan', 'shop', 'kotedar', 'kotdar', 'kotedaar', 'fps', 'dealer', 'depot',
   'दुकान', 'कोटेदार', 'डीलर',
+  'kadai', 'kadaila', 'kadaiyil', 'kadayil', 'kadaiyila', 'கடை', 'கடையில்', 'கடையில', 'கடைல',
 ]);
-const SHOP_FILLER = toSet(['number', 'no', 'nambar', 'nmbr', 'num', 'id', 'sankhya', 'ka', 'ki', 'नंबर', 'नम्बर', 'संख्या', 'का', 'की']);
+const SHOP_FILLER = toSet(['number', 'no', 'nambar', 'nmbr', 'num', 'id', 'sankhya', 'ka', 'ki', 'नंबर', 'नम्बर', 'संख्या', 'का', 'की', 'en', 'enn', 'ennu', 'எண்', 'நம்பர்', 'ration', 'ரேஷன்']);
 
-const NEGATION_WORDS = toSet(['nahi', 'nahin', 'nai', 'nhi', 'nahee', 'not', 'नहीं', 'नही', 'ना']);
+const NEGATION_WORDS = toSet([
+  'nahi', 'nahin', 'nai', 'nhi', 'nahee', 'not', 'नहीं', 'नही', 'ना',
+  'illa', 'illai', 'kidaikala', 'kidaikkala', 'kidaikkalai', 'kidaikavillai', 'kidaikkavillai', 'tharala', 'kodukkala', 'varala',
+  'இல்லை', 'இல்ல', 'கிடைக்கவில்லை', 'கிடைக்கல', 'தரவில்லை', 'கொடுக்கவில்லை', 'வரவில்லை',
+]);
 
 // Built-in aliases are merged with data/entitlements.json aliases.
 const EXTRA_ALIASES = {
   rice: ['chawal', 'chaawal', 'chaval', 'chanwal', 'chawl', 'chaawl', 'chawwal', 'rice', 'bhat', 'chawalon', 'चावल', 'चाँवल', 'भात'],
   wheat: ['gehu', 'gehun', 'gehoon', 'gehoo', 'gehum', 'gahu', 'gaihu', 'gehuun', 'genhu', 'wheat', 'atta', 'aata', 'गेहूं', 'गेहूँ', 'गेहू', 'गेंहू', 'गेंहूं', 'आटा'],
 };
+EXTRA_ALIASES.rice.push('arisi', 'arusi', 'arsi', 'arishi', 'அரிசி');
+EXTRA_ALIASES.wheat.push('kodhumai', 'godhumai', 'gothumai', 'kothumai', 'godumai', 'கோதுமை');
+// Tamil is agglutinative ("அரிசியும்", "arisiyum"): aliases this long also match as prefixes.
+const PREFIX_ALIAS_MIN = 4;
 
-const AAY_RE = /\b(antyodaya|antyoday|antodaya|antyodya|antyodaye|antiodaya|antyoda|aay|a\s?a\s?y)\b|अंत्योदय|अन्त्योदय|अंतोदय|अंत्योदया/;
-const PHH_RE = /\b(patra\s+grihasthi|patra\s+grahasthi|patra\s+grihasti|paatra\s+grihasthi|grihasthi|grahasthi|phh|p\s?h\s?h|priority|samanya|saamanya)\b|पात्र\s*गृहस्थी|गृहस्थी|सामान्य|प्राथमिक/;
+const AAY_RE = /\b(antyodaya|antyoday|antodaya|antyodya|antyodaye|antiodaya|antyoda|anthiyodhaya|andhiyodhaya|anthiyodaya|anthyodaya|andhyodaya|aay|a\s?a\s?y)\b|अंत्योदय|अन्त्योदय|अंतोदय|अंत्योदया|அந்தியோதயா|அந்த்யோதயா|அந்தியோதய/;
+const PHH_RE = /\b(patra\s+grihasthi|patra\s+grahasthi|patra\s+grihasti|paatra\s+grihasthi|grihasthi|grahasthi|phh|p\s?h\s?h|priority|samanya|saamanya|munnurimai|munnurumai|munnurimay)\b|पात्र\s*गृहस्थी|गृहस्थी|सामान्य|प्राथमिक|முன்னுரிமை/;
 
 // ---------- tokenisation ----------
 
@@ -198,6 +271,27 @@ function toStream(tokens) {
       i++;
       continue;
     }
+    if ((TENS_PREFIX.has(tok) || TENS_JOINERS.has(tok)) && next !== undefined) {
+      const u = NUMBER_WORDS.get(next);
+      if (u !== undefined && u >= 1 && u <= 9 && Number.isInteger(u)) {
+        out.push({ t: 'num', value: (TENS_PREFIX.get(tok) ?? NUMBER_WORDS.get(tok)) + u, raw: `${tok} ${next}`, word: true });
+        i++;
+        continue;
+      }
+    }
+    if (TENS_PREFIX.has(tok)) {
+      out.push({ t: 'num', value: TENS_PREFIX.get(tok), raw: tok, word: true });
+      continue;
+    }
+    if (HALF_SUFFIX.has(tok)) {
+      const prev = out[out.length - 1];
+      if (prev && prev.t === 'num' && Number.isInteger(prev.value) && !prev.half) {
+        prev.value += 0.5;
+        prev.raw += ` ${tok}`;
+        prev.half = true;
+      } else out.push({ t: 'num', value: 0.5, raw: tok, word: true, half: true });
+      continue;
+    }
     if (NUMBER_WORDS.has(tok)) {
       out.push({ t: 'num', value: NUMBER_WORDS.get(tok), raw: tok, word: true, ambiguous: AMBIGUOUS_NUMBER_WORDS.has(tok) });
       continue;
@@ -224,13 +318,21 @@ function buildCommodityIndex(entitlements) {
   const keys = new Set([...Object.keys(EXTRA_ALIASES), ...Object.keys(commodities)]);
   for (const key of keys) {
     const aliases = [...(EXTRA_ALIASES[key] || []), ...((commodities[key] && commodities[key].aliases) || []), key];
-    if (commodities[key]) aliases.push(commodities[key].hi || '', commodities[key].en || '');
+    if (commodities[key]) aliases.push(commodities[key].hi || '', commodities[key].en || '', commodities[key].ta || '');
     for (const a of aliases) {
       if (!a) continue;
       for (const tok of tokenize(a)) idx.set(tok, key);
     }
   }
+  idx.prefixes = [...idx.entries()].filter(([a]) => a.length >= PREFIX_ALIAS_MIN && !/^\d/.test(a));
   return idx;
+}
+
+function lookupCommodity(idx, w) {
+  const exact = idx.get(w);
+  if (exact) return exact;
+  for (const [a, key] of idx.prefixes) if (w.startsWith(a) && w.length <= a.length + 6) return key;
+  return null;
 }
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -239,9 +341,10 @@ const round2 = (n) => Math.round(n * 100) / 100;
  * Parse one utterance.
  * @param {string} text  raw transcript (any script)
  * @param {object} [entitlements]  data/entitlements.json (for commodity aliases)
+ * @param {string} [state]  state code; grains the state never gives are not listed in `missing`
  * @returns {{cardType:'PHH'|'AAY'|null, members:number|null, received:{rice:number|null,wheat:number|null}, shopId:string|null, unassignedKg:number[], missing:string[], heard:string}}
  */
-export function parseUtterance(text, entitlements) {
+export function parseUtterance(text, entitlements, state) {
   const raw = typeof text === 'string' ? text : '';
   const tokens = tokenize(raw);
   const stream = toStream(tokens);
@@ -250,7 +353,7 @@ export function parseUtterance(text, entitlements) {
 
   const isWord = (i, set) => stream[i] && stream[i].t === 'word' && set.has(stream[i].w);
   const isUnit = (i) => isWord(i, UNIT_WORDS) || isWord(i, GRAM_WORDS);
-  const commodityAt = (i) => (stream[i] && stream[i].t === 'word' ? commodityIndex.get(stream[i].w) || null : null);
+  const commodityAt = (i) => (stream[i] && stream[i].t === 'word' ? lookupCommodity(commodityIndex, stream[i].w) : null);
   const consumed = new Set();
 
   // Ambiguous number words only count when followed by unit/member/commodity.
@@ -369,6 +472,8 @@ export function parseUtterance(text, entitlements) {
   for (const k of commodityKeys) if (!(k in out.received)) out.received[k] = received[k];
   if (!out.cardType) out.missing.push('cardType');
   if (out.cardType !== 'AAY' && out.members === null) out.missing.push('members');
-  for (const k of Object.keys(out.received)) if (out.received[k] === null) out.missing.push(k);
+  const st = state && entitlements && entitlements.states && entitlements.states[String(state).toUpperCase()];
+  const notGiven = (k) => st && !(st.PHH?.perPersonKg?.[k] > 0) && !(st.AAY?.perHouseholdKg?.[k] > 0);
+  for (const k of Object.keys(out.received)) if (out.received[k] === null && !notGiven(k)) out.missing.push(k);
   return out;
 }

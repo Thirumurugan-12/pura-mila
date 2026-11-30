@@ -132,13 +132,40 @@ test('summary: RED / AMBER / OK thresholds and sort order', () => {
   assert.equal(shops[0].avgShortKg, 2);
 });
 
-test('seed: 2 RED, 1 AMBER, rest OK, all demo', () => {
+test('seed: one RED per demo design (2 UP + 1 TN), 1 AMBER, rest OK, all demo', () => {
   const now = new Date('2026-11-30T10:00:00Z');
   const reports = buildDemoReports(ent, now);
-  assert.ok(reports.length >= 35 && reports.length <= 45);
+  assert.ok(reports.length >= 40 && reports.length <= 60);
   assert.ok(reports.every((r) => r.demo && r.month === '2026-11' && !('name' in r) && !('phone' in r)));
   const flags = STATES.flatMap((s) => summariseShops(reports, { state: s, month: '2026-11' })).map((s) => s.flag);
-  assert.equal(flags.filter((f) => f === 'RED').length, 2);
+  assert.equal(flags.filter((f) => f === 'RED').length, 3);
   assert.equal(flags.filter((f) => f === 'AMBER').length, 1);
-  assert.equal(flags.length, 7);
+  assert.equal(flags.length, 9);
+  assert.equal(summariseShops(reports, { state: 'TN', month: '2026-11' })[0].flag, 'RED');
+});
+
+test('speech and slip come in hi, en and ta', () => {
+  const r = checkReceipt(ent, { ...base, received: minus(2) });
+  const sp = speechFor(ent, r);
+  assert.deepEqual(Object.keys(sp).sort(), ['en', 'hi', 'ta']);
+  assert.ok(sp.ta.startsWith(`உங்களுக்கு ${E.total} கிலோ கிடைக்க வேண்டும். ${E.total - 2} கிலோ கிடைத்தது. 2 கிலோ குறைவு`));
+  const f = speechFor(ent, checkReceipt(ent, { ...base, received: full() }));
+  assert.equal(f.ta, `முழுமையாக கிடைத்தது. உங்களுக்கு ${E.total} கிலோ கிடைக்க வேண்டும், ${E.total} கிலோ கிடைத்தது.`);
+  const slip = buildSlip(ent, r, { shopId: '214', month: '2026-11' });
+  assert.equal(slip.monthLabelTa, 'நவம்பர் 2026');
+  assert.match(slip.sayThisTa, /^என் ரேஷன் அட்டை .+\. நவம்பர் 2026 மாதம் கடை எண் 214 இல் \d+ கிலோவுக்கு பதிலாக \d+ கிலோ மட்டுமே கிடைத்தது\. 2 கிலோ குறைவு\. தயவுசெய்து புகார் பதிவு செய்யுங்கள்\.$/);
+  assert.ok(slip.linesTa.length >= 5);
+  if (moneyText(r)) assert.ok(moneyText(r).ta.includes('₹'));
+});
+
+test('TN entitlement comes from the JSON and totals follow NFSA', { skip: !ent.states.TN }, () => {
+  const T = expectedEntitlement('TN', 'PHH', 4);
+  assert.deepEqual(computeEntitlement(ent, 'TN', 'PHH', 4), T);
+  assert.equal(T.total, 20);
+  const r = checkReceipt(ent, { state: 'TN', cardType: 'PHH', members: 4, received: { rice: 15 } });
+  assert.equal(r.status, 'SHORT');
+  assert.equal(r.short.total, 5);
+  const slip = buildSlip(ent, r, { month: '2026-11' });
+  assert.equal(slip.stateNameTa, ent.states.TN.nameTa);
+  assert.match(slip.sayThisTa, /ரேஷன் கடையில்/);
 });

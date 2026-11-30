@@ -9,92 +9,79 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="officer">
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="पूरा मिला? नागरिक ऐप / Pura Mila citizen app">
-        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
-          <rect width="40" height="40" rx="11" fill="#0B5D3B"/>
-          <path d="M15.5 9.5h9l-1.6 3.6c4.6 2.3 7.6 6.9 7.6 12.1 0 4.6-4 7.3-10.5 7.3S9.5 29.8 9.5 25.2c0-5.2 3-9.8 7.6-12.1z" fill="#F6EBD0"/>
-          <path d="M16.2 13.2h7.6" stroke="#E0A100" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M15.2 24.2l3.4 3.4 6.4-6.8" fill="none" stroke="#0B5D3B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="brand-text">
-          <span class="brand-hi">पूरा मिला?</span>
-          <span class="brand-en">For officials</span>
-        </span>
-      </a>
-      <a class="btn btn-secondary" href="./">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>नागरिक ऐप <span class="en">Citizen app</span></span>
-      </a>
-    </header>
+  <a class="skip" href="#main" data-i18n-one="skip">Skip to content</a>
+  <div class="stage">
+    <div class="shell">
+      <header class="band">
+        <div class="band-row">
+          <a class="brand" href="./" aria-label="पूरा मिला? — Pura Mila">
+            <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+              <rect width="40" height="40" rx="11" fill="#F6EBD0"/>
+              <path d="M15.5 9.5h9l-1.6 3.6c4.6 2.3 7.6 6.9 7.6 12.1 0 4.6-4 7.3-10.5 7.3S9.5 29.8 9.5 25.2c0-5.2 3-9.8 7.6-12.1z" fill="#0B5D3B"/>
+              <path d="M16.2 13.2h7.6" stroke="#E0A100" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M15.2 24.2l3.4 3.4 6.4-6.8" fill="none" stroke="#F6EBD0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="brand-text">
+              <span class="brand-hi">पूरा मिला?</span>
+              <span class="brand-en" data-i18n-one="board_title">Shop transparency board</span>
+            </span>
+          </a>
+          <div class="band-actions">
+            <div class="lang-switch" id="langSwitch" role="radiogroup" aria-label="Language / भाषा / மொழி"></div>
+          </div>
+        </div>
+      </header>
 
-    <main id="main">
-      <div class="banner" role="note">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5M12 7.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <p><b>डेमो डेटा</b> — दुकानें और रिपोर्टें नमूना हैं, असली नहीं। नागरिकों की सहेजी रिपोर्टें इसमें जुड़ती हैं।
-          <span class="en"><b>Demo data</b> — shops and reports are seeded samples, not real. Anonymous reports saved from the citizen app are added on top.</span></p>
+      <div class="board-head">
+        <h1 class="off-title" id="offTitle" tabindex="-1" data-i18n-one="board_title"></h1>
+        <p class="lead" data-i18n="board_lead"></p>
+        <div class="kpis" id="kpis" aria-live="polite"></div>
       </div>
 
-      <h1 class="off-title" id="offTitle" tabindex="-1">दुकान पारदर्शिता बोर्ड
-        <span class="sub">Shop transparency board — which fair price shops are citizens reporting as short?</span></h1>
-
-      <div class="controls">
-        <div class="field">
-          <label for="stateSel">राज्य <span class="en">State</span></label>
-          <select id="stateSel"></select>
+      <main id="main">
+        <div class="banner" role="note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5M12 7.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <p><b data-i18n-one="demo_data"></b> — <span data-i18n="demo_data_body"></span></p>
         </div>
-        <div class="field">
-          <label for="monthSel">महीना <span class="en">Month</span></label>
-          <input id="monthSel" type="month">
+
+        <div class="controls">
+          <div class="field">
+            <label for="stateSel" data-i18n="state"></label>
+            <select id="stateSel"></select>
+          </div>
+          <div class="field">
+            <label for="monthSel" data-i18n="month"></label>
+            <input id="monthSel" type="month">
+          </div>
+          <div class="field sort-mobile">
+            <label for="sortSel" data-i18n="sort_by"></label>
+            <select id="sortSel"></select>
+          </div>
         </div>
-        <div class="field sort-mobile">
-          <label for="sortSel">क्रम <span class="en">Sort by</span></label>
-          <select id="sortSel">
-            <option value="flag">सबसे गंभीर पहले · Worst first</option>
-            <option value="reports">रिपोर्टें · Reports</option>
-            <option value="shortPct">% कम · % short</option>
-            <option value="avgShortKg">औसत कमी · Avg kg short</option>
-            <option value="totalShortKg">कुल कमी · Total kg short</option>
-            <option value="shopId">दुकान नं. · Shop no.</option>
-          </select>
+
+        <div class="table-wrap">
+          <table class="shops" id="shops">
+            <caption class="sr-only" data-i18n-one="board_title"></caption>
+            <thead>
+              <tr>
+                <th scope="col" data-key="shopId"><button class="sort-btn" type="button"><span data-i18n="shop"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
+                <th scope="col" data-key="flag" aria-sort="descending"><button class="sort-btn" type="button"><span data-i18n="status_col"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
+                <th scope="col" data-key="reports"><button class="sort-btn" type="button"><span data-i18n="reports"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
+                <th scope="col" data-key="shortPct"><button class="sort-btn" type="button"><span data-i18n="pct_short"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
+                <th scope="col" data-key="avgShortKg"><button class="sort-btn" type="button"><span data-i18n="avg_short"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
+                <th scope="col" data-key="totalShortKg"><button class="sort-btn" type="button"><span data-i18n="total_short"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
+              </tr>
+            </thead>
+            <tbody id="shopRows"></tbody>
+          </table>
         </div>
-      </div>
+        <p class="rules" data-i18n="rules_note"></p>
+      </main>
 
-      <div class="stats" id="stats" aria-live="polite"></div>
-
-      <div class="table-wrap">
-        <table class="shops" id="shops">
-          <caption class="sr-only">Shops with citizen reports for the selected state and month</caption>
-          <thead>
-            <tr>
-              <th scope="col" data-key="shopId"><button class="sort-btn" type="button">दुकान <span class="en">Shop</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
-              <th scope="col" data-key="flag" aria-sort="descending"><button class="sort-btn" type="button">स्थिति <span class="en">Status</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
-              <th scope="col" data-key="reports"><button class="sort-btn" type="button">रिपोर्टें <span class="en">Reports</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
-              <th scope="col" data-key="shortPct"><button class="sort-btn" type="button">% कम <span class="en">% short</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
-              <th scope="col" data-key="avgShortKg"><button class="sort-btn" type="button">औसत कमी <span class="en">Avg kg short</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
-              <th scope="col" data-key="totalShortKg"><button class="sort-btn" type="button">कुल कमी <span class="en">Total kg short</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></th>
-            </tr>
-          </thead>
-          <tbody id="shopRows"><tr><td colspan="6" class="empty-state">लोड हो रहा है… · Loading…</td></tr></tbody>
-        </table>
-      </div>
-
-      <p class="rules"><b>लाल / Red</b>: 5+ रिपोर्टें और आधी या ज़्यादा में कमी · 5+ reports and ≥50% short.
-        <b>पीला / Amber</b>: 3+ रिपोर्टें और 25%+ में कमी · 3+ reports and ≥25% short.
-        कमी = 0.25 किलो से ज़्यादा · “short” means more than 0.25 kg below entitlement. Reports carry no names or phone numbers.</p>
-    </main>
-
-    <footer class="foot">
-      <a href="./" class="foot-link">← नागरिक ऐप पर जाएँ <span class="en">Back to the citizen app</span></a>
-    </footer>
+      <footer class="foot">
+        <a href="./" class="foot-link"><span aria-hidden="true">←</span> <span data-i18n="back_citizen"></span></a>
+      </footer>
+    </div>
   </div>
   <script type="module" src="officer.js"></script>
 </body>
