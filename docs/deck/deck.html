@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pura Mila? deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --bg: #FBF7EF; --ink: #1D2420; --muted: #55605A; --green: #0B5D3B; --green-soft: #E3EFE8;
+    --turmeric: #E0A100; --turmeric-ink: #8A5A00; --turmeric-soft: #FBF0D2; --red: #B42318; --line: #DCD5C6; --card: #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans", "Noto Sans Devanagari", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hi { font-family: "Noto Sans Devanagari", "Noto Sans", "Kohinoor Devanagari", sans-serif; }
+  section { width: 1280px; height: 720px; padding: 56px 72px 48px; position: relative; overflow: hidden;
+    page-break-after: always; break-after: page; background: var(--bg); display: flex; flex-direction: column; }
+  section:last-child { page-break-after: auto; break-after: auto; }
+  section::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--green); }
+  h1 { font-size: 44px; line-height: 1.15; font-weight: 800; color: var(--ink); margin: 8px 0 24px; text-wrap: balance; letter-spacing: -0.01em; }
+  h2 { font-size: 24px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+  p, li { font-size: 21px; line-height: 1.45; }
+  ul { padding-left: 26px; } li { margin-bottom: 8px; } li::marker { color: var(--turmeric); }
+  .muted { color: var(--muted); }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+  .card p, .card li { font-size: 19px; }
+  .card.green { background: var(--green-soft); border-color: #BBD6C6; }
+  .card.tur { background: var(--turmeric-soft); border-color: #EBD38E; }
+  .stat { font-size: 40px; font-weight: 800; color: var(--green); line-height: 1.1; }
+  .stat.red { color: var(--red); }
+  #problem-facts, #who-facts { gap: 12px !important; }
+  #problem-facts .card, #who-facts .card { padding: 14px 18px; }
+  #problem-facts .card p, #who-facts .card p { font-size: 17px; line-height: 1.4; }
+  #problem-facts .stat, #who-facts .stat { font-size: 32px; }
+  sup { font-size: 0.6em; color: var(--muted); margin-left: 2px; }
+  .src { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.35; }
+  th { background: var(--green); color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: #fff; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .step .n { font-size: 30px; font-weight: 800; color: var(--turmeric-ink); }
+  .step h2 { font-size: 20px; margin: 4px 0 8px; color: var(--green); }
+  .step p { font-size: 16.5px; line-height: 1.4; }
+  .quote { border: 1px solid #EBD38E; padding: 14px 18px; background: var(--turmeric-soft); border-radius: 12px; font-size: 21px; }
+  .pill { display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 15px; font-weight: 700; background: var(--green-soft); color: var(--green); margin-right: 8px; }
+  .short { color: var(--red); font-weight: 800; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; flex: 1; min-height: 0; }
+  .shot { display: flex; flex-direction: column; min-height: 0; }
+  .shot .frame { flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; display: flex; align-items: flex-start; justify-content: center; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .shot .frame .mock { padding: 16px; font-size: 16px; line-height: 1.45; }
+  .shot .cap { font-size: 16px; margin-top: 8px; line-height: 1.35; }
+  .phase { border-radius: 14px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); }
+  .phase .when { font-size: 15px; font-weight: 700; color: var(--turmeric-ink); text-transform: uppercase; letter-spacing: .06em; }
+  .phase h2 { font-size: 22px; color: var(--green); margin: 4px 0 8px; }
+  .phase li { font-size: 16px; margin-bottom: 4px; }
+  .srclist li::marker { color: var(--green); font-weight: 700; }
+  .srclist li { font-size: 15px; line-height: 1.4; margin-bottom: 6px; word-break: break-word; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section style="justify-content:center;">
+  <h1 style="font-size:76px;margin-bottom:6px;">Pura Mila? <span class="hi" style="color:var(--green);">पूरा मिला?</span></h1>
+  <p style="font-size:30px;font-weight:600;margin-bottom:28px;">“Did I get my full ration?” — a voice check you do in Hindi, right after leaving the ration shop.</p>
+  <div class="grid3" style="max-width:1080px;">
+    <div class="card green"><p><b>Speak</b> what you got, in Hindi or Hinglish. It works without reading or filling a form.</p></div>
+    <div class="card green"><p><b>Hear</b> in seconds whether it was full — worked out by the official NFSA rules, not by AI.</p></div>
+    <div class="card tur"><p><b>Act</b>: a complaint slip with the exact sentence to say on helpline 1967.</p></div>
+  </div>
+  <div class="foot"><span>India Runs on Voice · Public infrastructure and civic services · Hackathon build, 30 Nov 2026</span><span>Team: &lt;name&gt;</span></div>
+</section>
+
+<!-- 2. Problem -->
+<section>
+  <h1>Families get less grain than the law promises — and can't prove it</h1>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><b>Who:</b> households with a ration card under the National Food Security Act (NFSA) who collect free wheat and rice every month from a fair price shop (kotedar).</li>
+        <li><b>What goes wrong:</b> the shop hands over less than the card's entitlement — “weighing short” — and the receipt or the e-PoS slip is not explained.</li>
+        <li><b>Why it persists:</b> people don't know their exact entitlement in kilos, can't easily read or fill forms, and don't know what to say on the helpline.</li>
+        <li><b>For officials:</b> no simple, per-shop signal of where grain goes missing.</li>
+      </ul>
+    </div>
+    <div id="problem-facts" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card"><div class="stat red">~28%</div><p>of PDS grain is estimated <b>not to reach beneficiaries</b>: about 2 crore tonnes worth ₹69,108 crore a year (ICRIER, 2024, using HCES 2022-23). The Food Ministry disputes this estimate.<sup>[3,4]</sup></p></div>
+      <div class="card"><p><b>Biometric ePoS proves <i>who</i> collected the ration, not <i>how much</i> they got.</b> The Centre has had to ask states to link ePoS with electronic weighing scales.<sup>[5]</sup></p></div>
+      <div class="card"><p><b>It happens in UP now:</b> in Jan 2026 a Bijnor dealer allegedly gave families less than their quota; inspectors found about 52 quintals of wheat and 78 quintals of rice missing.<sup>[6]</sup></p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · The problem</span><span>Sources: last slide</span></div>
+</section>
+
+<!-- 3. Why voice -->
+<section>
+  <h1>Speaking is the easiest way to report what you received</h1>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><b>Spoken quantities are natural:</b> “<span class="hi">पाँच लोग, बीस किलो — आठ चावल, बारह गेहूँ</span>”. We parse Hindi number words, Devanagari digits and fractions like <i>dhai</i>, <i>saadhe teen</i>.</li>
+        <li><b>Read-back before any result:</b> the app speaks back what it heard; say “haan” or fix one item, without needing to read.</li>
+        <li><b>Answer is spoken:</b> “<span class="hi">5 किलो कम मिला</span>” — in short Hindi sentences, with numbers as digits for clear TTS.</li>
+        <li><b>The complaint is also a sentence to say</b>, not a form: the slip gives the exact Hindi line for the helpline call.</li>
+      </ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;" id="voice-facts">
+      <div class="quote hi">“मेरा राशन कार्ड उत्तर प्रदेश का है। नवंबर में दुकान नंबर 214 से मुझे 25 किलो की जगह 20 किलो मिला। 5 किलो कम मिला। कृपया शिकायत दर्ज करें।”</div>
+      <p class="muted" style="font-size:17px;">The “say this” line generated on every complaint slip (Hindi + English).</p>
+      <div class="card"><p><b>Even honest users can't be sure of the numbers:</b> in 2026 the UP wheat/rice split per person differed by district and month (2+3 kg in Lucknow, 1+4 in Sonbhadra, 3+2 in Pilibhit).<sup>[7]</sup> So the app checks the <b>total</b> first.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · Why voice is essential</span><span>Typed fallback always available</span></div>
+</section>
+
+<!-- 4. Solution flow -->
+<section>
+  <h1>Five steps, about a minute, at the shop door</h1>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h2>Speak</h2><p>Tap <b class="hi">बोलिए</b>. Say card type, family size, kilos of rice and wheat, shop number. Hindi, Hinglish or English. Or type.</p></div>
+    <div class="step"><div class="n">2</div><h2>Fill gaps</h2><p>Live transcript and chips. If something is missing (e.g. family size), the app asks <b>one</b> spoken follow-up.</p></div>
+    <div class="step"><div class="n">3</div><h2>Confirm</h2><p>The app reads the chips back aloud. Say “haan”, or tap one chip to say it again.</p></div>
+    <div class="step"><div class="n">4</div><h2>Result</h2><p>Big green <b>“पूरा मिला ✓”</b> or red <b class="short">“X किलो कम मिला”</b>, bars for entitled vs received, spoken aloud.</p></div>
+    <div class="step"><div class="n">5</div><h2>Slip + 1967</h2><p>Complaint slip: ref ID, shop, numbers, the sentence to say, <b>Call 1967</b>, share on WhatsApp. Optional anonymous report.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:22px;">
+    <div class="card green"><p><b>For helpers too:</b> a relative, a Common Service Centre (CSC) operator or an NGO volunteer can run the check on someone else's behalf.</p></div>
+    <div class="card tur"><p><b>Officer view:</b> anonymous reports roll up into a per-shop transparency board — RED / AMBER / OK, worst first.</p></div>
+  </div>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · The solution</span><span>Live demo: docker compose up → localhost:3000</span></div>
+</section>
+
+<!-- 5. Demo screens -->
+<section>
+  <h1 style="margin-bottom:16px;">Working product, mobile-first, Hindi first</h1>
+  <div class="shots" style="grid-template-columns: 1fr 1fr 2.1fr; margin-bottom: 26px;">
+    <div class="shot"><div class="frame"><img src="../screens/home.png" alt="Home screen: state picker, big green mic button labelled बोलिए, Type instead and 60-second demo buttons"></div><div class="cap"><b>1. Home:</b> one mic button, typed fallback, demo; “Speech: browser, no key needed”.</div></div>
+    <div class="shot"><div class="frame"><img src="../screens/result.png" alt="Result screen: 3 किलो कम मिला, entitled versus received bars for rice and wheat"></div><div class="cap"><b>2. Result:</b> “3 किलो कम मिला”, entitled vs received, spoken aloud.</div></div>
+    <div class="shot"><div class="frame" style="flex:none;background:#E9E2D2;"><img src="../screens/officer.png" alt="Officer transparency board: shops sorted worst first with Red, Amber and OK status" style="object-fit:contain;height:auto;"></div><div class="cap"><b>3. Officer board:</b> anonymous reports per shop, worst first (Red / Amber / OK). Labelled demo data. No names or phone numbers are stored.</div><div class="card tur" style="margin-top:14px;padding:14px 18px;"><p style="font-size:17px;"><b>Not shown: the complaint slip.</b> It has a ref ID, shop, month and kilos, the sentence to say in Hindi and English, a <b>Call 1967</b> button and WhatsApp share.</p></div></div>
+  </div>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · What it looks like</span><span>Screens from the running app (demo data)</span></div>
+</section>
+
+<!-- 6. Who it is for -->
+<section>
+  <h1>Built for ration-card households — and the people who help them</h1>
+  <div class="grid2">
+    <div>
+      <h2>Users</h2>
+      <ul>
+        <li><b>Primary:</b> NFSA ration-card holders — Priority Household (PHH) and Antyodaya (AAY) cards — checking their own monthly ration.</li>
+        <li><b>Helpers:</b> family members with a smartphone, CSC operators, ASHA/anganwadi and SHG members, Right-to-Food volunteers doing social audits.</li>
+        <li><b>Officials:</b> district supply officers and inspectors, who get a per-shop shortfall board to prioritise visits.</li>
+        <li><b>Starting states:</b> Uttar Pradesh and Bihar (Hindi belt); rules are data, so more states are a config change.</li>
+      </ul>
+    </div>
+    <div id="who-facts" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card green"><div class="stat">~81 crore</div><p>people are entitled to free grain under NFSA / PMGKAY: 18.3 crore priority households and 2.3 crore Antyodaya households (Jan 2026).<sup>[1]</sup></p></div>
+      <div class="card"><div class="stat">5.51 lakh</div><p>fair price shops, 99.8% with ePoS devices. Each shop is a place where a family can run the check on the way out.<sup>[2]</sup></p></div>
+      <div class="card tur"><p><b>The grain is free</b> (since Jan 2023, approved until 2029), so any shortfall is a straight loss to the family.<sup>[1]</sup></p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · Who it is for</span><span>Sources: last slide</span></div>
+</section>
+
+<!-- 7. Trust -->
+<section>
+  <h1>No AI decides the result. The law does, in plain code.</h1>
+  <div class="grid3">
+    <div class="card green">
+      <h2>Deterministic rules</h2>
+      <p>Entitlement comes from NFSA rules stored as data (<code>entitlements.json</code>): PHH = per person, AAY = fixed per household. A pure function compares entitled vs received; shortfall under 0.25 kg counts as full. Unit-tested.</p>
+    </div>
+    <div class="card green">
+      <h2>Voice only collects input</h2>
+      <p>Speech-to-text and a rule-based Hindi/Hinglish parser turn speech into numbers. The user confirms the read-back <b>before</b> any result. Wrong hearing can be fixed in one tap.</p>
+    </div>
+    <div class="card green">
+      <h2>Privacy by design</h2>
+      <p>There is no login, and the app never stores names or phone numbers. Saving a report is opt-in and keeps only month, state, shop number, card type, family size and kilos.</p>
+    </div>
+  </div>
+  <div class="card tur" style="margin-top:22px;">
+    <p><b>Architecture:</b> browser (Web Speech API for listening and Hindi speech) → small Node/Express server (parse, rules, slip, anonymous store as a JSON file) → officer board. One container: <code>docker compose up --build</code>, port 3000, no keys, no .env.</p>
+  </div>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · How it works and why you can trust it</span><span>Open source repo</span></div>
+</section>
+
+<!-- 8. Dependencies -->
+<section>
+  <h1 style="margin-bottom:14px;">Dependencies, risks, and what happens if they fail</h1>
+  <table>
+    <tr><th style="width:21%">Depends on</th><th style="width:27%">Used for</th><th style="width:22%">Risk</th><th>Fallback</th></tr>
+    <tr><td><b>Browser Web Speech API</b> (Chrome / Android)</td><td>Hindi speech-to-text (hi-IN) and spoken answers</td><td>Accuracy varies with accent and noise; not in every browser</td><td>Read-back and confirm; fix one chip; <b>Type instead</b>; one-tap demo. Browser speech needs no API key and has no usage charge.</td></tr>
+    <tr><td><b>No paid AI model</b></td><td>Nothing external: parsing and rules are our own code</td><td>Low, because no external model is called</td><td>Runs on a single small server with no outside calls; cost is hosting only</td></tr>
+    <tr><td><b>Optional Indic ASR</b> (e.g. Sarvam) — roadmap</td><td>Better dialect recognition (Bhojpuri, Awadhi)</td><td>Price rises or service stops</td><td>Optional via <code>.env</code>; if key missing or fails, app says “key not set, using browser” and continues</td></tr>
+    <tr><td><b>NFSA entitlement rules</b></td><td>The kilos each card should get</td><td>Government changes quantities or schemes</td><td>Rules are one versioned JSON file with sources; update without code changes</td></tr>
+    <tr><td><b>Helpline 1967 / state portals</b></td><td>Where the user complains</td><td>Number busy or changes</td><td>Slip also lists state toll-free number and portal; WhatsApp share to a helper</td></tr>
+    <tr><td><b>Node 20 + Express, Docker</b></td><td>Server and packaging</td><td>Minimal: one runtime dependency</td><td>Any cheap VM or free tier; data is a plain JSON file</td></tr>
+  </table>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · What it depends on</span><span>Running cost ≈ hosting only</span></div>
+</section>
+
+<!-- 9. Launch plan -->
+<section>
+  <h1>Reach first users through people who help them</h1>
+  <div class="grid3">
+    <div class="phase">
+      <div class="when">Phase 1 · Months 0–3</div>
+      <h2>One district in UP</h2>
+      <ul>
+        <li>Partner with Right to Food / PDS social-audit NGOs already visiting ration shops.</li>
+        <li>Train SHG leaders and CSC operators as helpers; a 1-minute check per family.</li>
+        <li>Slips shared on WhatsApp bring the next users.</li>
+        <li>Goal: enough reports to show a credible per-shop board for the district.</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="when">Phase 2 · Months 3–9</div>
+      <h2>Feature phones + more districts</h2>
+      <ul>
+        <li>IVR / missed-call number: same voice flow on any phone, no smartphone needed.</li>
+        <li>Expand across UP and Bihar through the same NGO and SHG networks.</li>
+        <li>Publish open data: shortfall by shop, by month.</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="when">Phase 3 · Months 9+</div>
+      <h2>Plug into the system</h2>
+      <ul>
+        <li>Partner with state food departments to send slips straight into the 1967 grievance system.</li>
+        <li>Per-shop board used to target inspections.</li>
+        <li>Add states: rules are a data file per state.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card green" style="margin-top:20px;"><p><b>Growth loop:</b> every check produces a slip worth sharing; every shared, anonymous report makes the shop board more useful to officials and NGOs, who bring more families.</p></div>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · Launch plan</span><span>Low cost to scale: no per-use AI fees</span></div>
+</section>
+
+<!-- 10. Originality + roadmap -->
+<section>
+  <h1>Next: any phone, any dialect, straight to the grievance desk</h1>
+  <div class="grid2">
+    <div>
+      <h2>Roadmap</h2>
+      <ul>
+        <li><b>IVR / missed-call line</b> for feature phones.</li>
+        <li><b>Indic ASR</b> (e.g. Sarvam) as an optional upgrade for dialects; browser speech stays the free default.</li>
+        <li><b>More states and schemes</b>, each a rules file with sources.</li>
+        <li><b>Integration with 1967</b> and state grievance portals: the slip becomes a filed complaint with a tracking number.</li>
+        <li><b>Offline-first PWA</b> for weak networks near shops.</li>
+      </ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card tur">
+        <h2>Original</h2>
+        <p>Among about 320 public entries we looked at in this hackathon, <b>none addresses ration shops</b>. Existing government tools show entitlement in apps and portals; Pura Mila? turns it into a spoken check plus a complaint you can say.</p>
+      </div>
+      <div class="card green">
+        <h2>Feasible now</h2>
+        <p>It runs today with one command, zero keys and one runtime dependency. The hard part — exact entitlement maths and Hindi number parsing — is built and tested.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · Roadmap and what's new</span><span>Theme fit: public infrastructure and civic services</span></div>
+</section>
+
+<!-- 11. Team / ask -->
+<section style="justify-content:center;">
+  <h1 style="font-size:52px;">So every family can ask — and prove — <span class="hi" style="color:var(--green);">पूरा मिला?</span></h1>
+  <p style="font-size:26px;margin-bottom:26px;">Team: &lt;name&gt;</p>
+  <div class="grid3">
+    <div class="card green"><h2>Pilot partners</h2><p>Right to Food / social-audit NGOs and SHG networks in one UP district.</p></div>
+    <div class="card green"><h2>Government</h2><p>A state food department willing to receive slips into the 1967 grievance flow.</p></div>
+    <div class="card tur"><h2>Voice</h2><p>Indic ASR credits for dialect testing. The app runs without them.</p></div>
+  </div>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · Team and ask</span><span>Try it: docker compose up --build → http://localhost:3000</span></div>
+</section>
+
+<!-- 12. Sources -->
+<section>
+  <h1 style="font-size:36px;margin-bottom:14px;">Where the numbers come from</h1>
+  <ol class="srclist" style="padding-left:24px;">
+    <li>PRS Legislative Research, <i>Demand for Grants 2026-27 Analysis: Food and Public Distribution</i> (2026). prsindia.org/budgets/parliament/demand-for-grants-2026-27-analysis-food-and-public-distribution</li>
+    <li>Lok Sabha reply reported by Kashmir Life, 23 Jul 2026: 5.51 lakh fair price shops, 99.8% with ePoS. kashmirlife.net/centre-says-99-7-per-cent-pds-ration-cards-aadhaar-linked-99-8-per-cent-fair-price-shops-equipped-with-epos-444484/</li>
+    <li>Das, Roy &amp; Gulati, ICRIER Policy Paper 28 (2024), PDS leakage from HCES 2022-23. ideas.repec.org/p/bdc/ppaper/28.html</li>
+    <li>The Wire, 22 Nov 2024: Union Food Ministry challenges ICRIER report on PDS leakages. m.thewire.in/article/government/union-food-ministry-challenges-icrier-report-on-significant-leakages-under-pds</li>
+    <li>Drishti IAS, 22 Jun 2021: electronic weighing machines at fair price shops; parliamentary committee report eparlib.nic.in/bitstream/123456789/2982147/1/18_Consumer_Affairs_Food_and_Public_Distribution_4.pdf</li>
+    <li>Amar Ujala, Bijnor, 26 Jan 2026: case filed against ration dealer (Syohara).</li>
+    <li>Amar Ujala district reports on UP ration distribution: Lucknow 25 May 2026, Sonbhadra 8 Jul 2026, Pilibhit 5 Nov 2026 (links in data/SOURCES.md).</li>
+    <li>UP Food &amp; Civil Supplies, fcs.up.gov.in (helpline 1967 / 14445, toll-free 1800 1800 150), accessed 30 Nov 2026; NFSA state toll-free list, nfsa.gov.in/portal/State_UT_Toll_Free_AA.</li>
+    <li>Entitlement rules (5 kg per person PHH, 35 kg per AAY household): PRS [1]; per-state splits with notes in data/entitlements.json and data/SOURCES.md.</li>
+  </ol>
+  <div class="foot"><span>Pura Mila? पूरा मिला? · Sources</span><span>Full list with notes: data/SOURCES.md in the repo</span></div>
+</section>
+
+</body>
+</html>

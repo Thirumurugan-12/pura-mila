@@ -1,0 +1,43 @@
+{
+  "version": "2026-11",
+  "commodities": {
+    "rice": { "hi": "चावल", "en": "Rice", "aliases": ["chawal", "chaawal", "chaval", "chawul", "chaur", "rice", "bhat", "bhaat", "चावल", "चाउर", "भात"] },
+    "wheat": { "hi": "गेहूँ", "en": "Wheat", "aliases": ["gehu", "gehun", "gehoon", "gehoo", "gahu", "gehum", "wheat", "atta", "aata", "गेहूं", "गेहूँ", "गेहुँ", "गेंहू", "आटा"] }
+  },
+  "valueRsPerKg": {
+    "rice": 40.4,
+    "wheat": 28.5,
+    "basis": "FCI economic cost (procurement + storage + distribution), FY 2024-25 actuals",
+    "source": "https://prsindia.org/budgets/parliament/demand-for-grants-2026-27-analysis-food-and-public-distribution"
+  },
+  "states": {
+    "UP": {
+      "name": "Uttar Pradesh", "nameHi": "उत्तर प्रदेश",
+      "helpline": "1967", "tollFree": "1800-1800-150", "portal": "https://fcs.up.gov.in",
+      "complaintUrl": "https://cms.up.gov.in/jsk/User/Default.aspx",
+      "PHH": { "perPersonKg": { "wheat": 3, "rice": 2 } },
+      "AAY": { "perHouseholdKg": { "wheat": 21, "rice": 14 } },
+      "priceRsPerKg": 0,
+      "verified": false,
+      "variesByDistrict": true,
+      "observedSplits": [
+        { "where": "Pilibhit", "month": "2026-11", "PHH": { "wheat": 3, "rice": 2 }, "AAY": { "wheat": 21, "rice": 14 } },
+        { "where": "Mainpuri", "month": "2026-11", "PHH": { "wheat": 3, "rice": 2 }, "AAY": { "wheat": 21, "rice": 14 } },
+        { "where": "Sonbhadra", "month": "2026-07", "PHH": { "wheat": 1, "rice": 4 }, "AAY": { "wheat": 10, "rice": 25 } },
+        { "where": "Lucknow", "month": "2026-06", "PHH": { "wheat": 2, "rice": 3 }, "AAY": { "wheat": 14, "rice": 21 } }
+      ],
+      "notes": "Totals are fixed by NFSA (5 kg/person PHH, 35 kg/household AAY) and are free (PMGKAY: free since 1 Jan 2023, extended from 1 Jan 2024 for 5 years). The wheat/rice SPLIT differs by district and month in UP; values here are from Nov 2026 Amar Ujala reports (Pilibhit, Mainpuri). Compare TOTAL kg first; treat per-grain shortfall as indicative. Also helpline 14445 listed on fcs.up.gov.in."
+    },
+    "BR": {
+      "name": "Bihar", "nameHi": "बिहार",
+      "helpline": "1967", "tollFree": "1800-3456-194", "portal": "https://epds.bihar.gov.in",
+      "complaintUrl": "https://epds.bihar.gov.in/FPS/",
+      "PHH": { "perPersonKg": { "wheat": 2, "rice": 3 } },
+      "AAY": { "perHouseholdKg": { "wheat": 14, "rice": 21 } },
+      "priceRsPerKg": 0,
+      "verified": false,
+      "variesByDistrict": false,
+      "notes": "Totals fixed by NFSA and free under PMGKAY. Split per news reports: from Jan 2026 Bihar moved from 1 kg wheat + 4 kg rice (PHH) and 7 kg wheat + 28 kg rice (AAY) to 2+3 and 14+21. Not confirmed on an official Bihar notification (epds.bihar.gov.in unreachable). Compare TOTAL kg first."
+    }
+  }
+}

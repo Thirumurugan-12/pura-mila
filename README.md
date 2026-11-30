@@ -1,0 +1,71 @@
+# Pura Mila? (पूरा मिला?) — did I get my full ration?
+
+**A voice-first check for India's ration (PDS) card holders.** Right after leaving the fair price shop, you say in Hindi or Hinglish what you got. Pura Mila? reads it back, checks it against your National Food Security Act entitlement with fixed rules in code, tells you aloud whether anything is short, and gives you a dated complaint slip with the exact sentence to say on the 1967 food helpline. Anonymous reports roll up into a per-shop transparency board for officials.
+
+Built for **Scaler × Wispr Flow "India Runs on Voice", Round 2** (27–30 Nov 2026). Theme: **Public infrastructure and civic services**.
+
+## Run it (one command, no keys)
+
+```bash
+git clone https://github.com/Thirumurugan-12/pura-mila.git && cd pura-mila
+docker compose up --build
+```
+
+Open **http://localhost:3000** in Chrome. No `.env`, API key or account is needed. The status chip shows `Speech: browser · no key needed`.
+
+- Citizen app: http://localhost:3000
+- Officer view (shop transparency board): http://localhost:3000/officer.html
+
+Without Docker: `npm ci && npm start` (Node 20+). Tests: `npm test`.
+
+## Try it in 60 seconds
+
+1. Tap **60 सेकंड डेमो / 60-second demo**. It types and speaks a real case through the real engine, with no microphone needed.
+2. Or tap the mic (Chrome) and say: *"Card pe 5 log hain, mujhe 8 kilo chawal aur 12 kilo gehun mila."* Answer the one follow-up question (card type), then say **"haan"** to confirm.
+3. You hear: *"आपको 25 किलो मिलना था, 20 किलो मिला — 5 किलो कम।"* Then open the slip: print it, share it on WhatsApp, or call 1967.
+4. Open **For officials** to see shops ranked by how often families report shortfalls (demo data).
+
+No microphone? Use **Type instead (टाइप करें)**. Firefox and Safari switch to typing automatically.
+
+## How it works
+
+```
+speech (browser Web Speech API, hi-IN)  ->  /api/parse   Hinglish/Hindi -> card type, members, kg rice, kg wheat, shop
+                                        ->  read-back + confirm by voice ("haan" / "nahi")
+                                        ->  /api/check   NFSA rules in code -> FULL / SHORT / OVER (on total kg)
+                                        ->  slip: ref no, numbers, Hindi + English sentence for 1967, tel / WhatsApp / print
+                                        ->  /api/reports (consent, anonymous) -> /api/shops/summary (officer board)
+```
+
+- **No AI decides the result.** Entitlement comes from `data/entitlements.json`: 5 kg per person for Priority Households and 35 kg per Antyodaya household, all free under PMGKAY. The verdict is based on the **total** kg. The rice/wheat split varies by district in UP, so per-grain differences are shown as guidance with a note.
+- **The parser understands how people actually speak:** digits, Hindi number words in both scripts (बीस, *bees*), Devanagari digits (२०), *dhai, dedh, saadhe, sawa, paune, aadha*, grain names (*chawal, gehun, atta, चाउर*), and quantities before or after the grain. If anything is unclear, missing or implausible, the app asks again for that one field. It never guesses silently.
+- **Privacy:** reports store no name and no phone number, only state, shop number, card type, household size and kg. They are saved only after the user consents.
+- **Accessibility:** Hindi first with English under it, 20px+ body text, 48px+ touch targets, WCAG AA contrast, works by keyboard, screen-reader live regions for the transcript and result, honours reduced motion, works at 360px width.
+
+## What it depends on
+
+| Dependency | Used for | If it gets costly or stops working |
+|---|---|---|
+| Browser Web Speech API (Chrome) | speech in and out | free; typing fallback is built in. Optional upgrade path: Indic ASR/TTS (e.g. Sarvam) via `SARVAM_API_KEY` in `.env.example`, not required |
+| `data/entitlements.json` | NFSA rules, helplines | plain JSON, editable per state; sources in `data/SOURCES.md` |
+| Node 20 + Express | server | the only runtime dependency; no database, data is stored in a JSON file in a Docker volume |
+
+## Project layout
+
+```
+server/   parse.js (Hinglish parser) · rules.js (entitlement engine) · slip.js · store.js · summary.js · seed.js · index.js
+public/   index.html + app.js + speech.js (citizen app) · officer.html + officer.js · styles.css · fonts/ (Mukta, OFL)
+data/     entitlements.json · SOURCES.md · FACTS.md
+test/     75 tests (node:test)
+docs/     deck/Pura-Mila-deck.pdf · demo-script.md · screens/
+```
+
+## Data notes and honesty
+
+- Totals (5 kg per person / 35 kg per household) are set by NFSA. The **rice/wheat split** for UP and Bihar is taken from recent state news reports and is marked `"verified": false`, because the official state pages could not be reached. See `data/SOURCES.md`.
+- "Worth about ₹X" uses the FCI economic cost per kg (FY 2024-25). It is the value to the government, not a price the family paid.
+- Officer board figures are **seeded demo data**, clearly labelled in the app.
+
+## Credits
+
+Fonts: Mukta by Ek Type, SIL Open Font License 1.1. Grain data sources are listed in `data/SOURCES.md`.

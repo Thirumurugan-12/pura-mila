@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      # Optional. Leave empty: the app works without any key (browser speech).
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+    volumes:
+      - reports:/app/server/store
+    restart: unless-stopped
+
+volumes:
+  reports:
