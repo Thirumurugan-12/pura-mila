@@ -15,7 +15,10 @@ const FALLBACK_STATES = [
 const SORTS = ['flag', 'reports', 'shortPct', 'avgShortKg', 'totalShortKg', 'shopId'];
 const SORT_LABEL = { flag: 'sort_flag', reports: 'reports', shortPct: 'pct_short', avgShortKg: 'avg_short', totalShortKg: 'total_short', shopId: 'f_shop' };
 const kg = (n) => (n == null ? '—' : String(Math.round(Number(n) * 10) / 10));
-const S = { shops: [], states: FALLBACK_STATES, sort: { key: 'flag', dir: 'desc' } };
+const S = { shops: [], hidden: { shops: 0, reports: 0 }, access: null, states: FALLBACK_STATES, sort: { key: 'flag', dir: 'desc' } };
+const KEY_STORE = 'pm.officerKey';
+const getKey = () => { try { return sessionStorage.getItem(KEY_STORE) || ''; } catch { return ''; } };
+const setKey = (k) => { try { if (k) sessionStorage.setItem(KEY_STORE, k); else sessionStorage.removeItem(KEY_STORE); } catch { /* noop */ } };
 const stateName = (s) => { const l = getLang(); return (l === 'hi' ? s.nameHi : l === 'ta' ? s.nameTa : s.name) || s.name; };
 
 function currentMonth() {
@@ -55,6 +58,8 @@ function render() {
   const tbody = $('#shopRows');
   if (S.error) {
     tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${bi('load_failed')}</td></tr>`;
+  } else if (S.locked) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${bi('officer_key_needed')}</td></tr>`;
   } else if (S.loading) {
     tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${bi('loading')}</td></tr>`;
   } else if (!rows.length) {
@@ -70,13 +75,27 @@ function render() {
         <td data-label="${esc(label('total_short'))}">${kg(s.totalShortKg)} ${esc(t('kg'))}</td>
       </tr>`).join('');
   }
+  const note = $('#hiddenNote');
+  note.hidden = !(S.hidden.shops > 0) || S.error || S.loading;
+  note.innerHTML = note.hidden ? '' : bi('hidden_note', { s: S.hidden.shops, r: S.hidden.reports });
+  const access = $('#accessNote');
+  access.hidden = S.access !== 'open-demo';
+  access.innerHTML = access.hidden ? '' : bi('board_open_demo');
   const total = S.shops.reduce((n, s) => n + s.reports, 0);
   const red = S.shops.filter((s) => s.flag === 'RED').length;
   const shortKg = S.shops.reduce((n, s) => n + (s.totalShortKg || 0), 0);
+  const v = (x) => (S.locked ? '—' : x); // no numbers before the key is accepted
   $('#kpis').innerHTML = `
-    <div class="kpi"><b>${total}</b><span>${bi('kpi_reports', { n: S.shops.length })}</span></div>
-    <div class="kpi ${red ? 'kpi-red' : ''}"><b>${red}</b><span>${bi('kpi_red')}</span></div>
-    <div class="kpi"><b>${kg(shortKg)}</b><span>${bi('kpi_kg')}</span></div>`;
+    <div class="kpi"><b>${v(total)}</b><span>${bi('kpi_reports', { n: v(S.shops.length) })}</span></div>
+    <div class="kpi ${red && !S.locked ? 'kpi-red' : ''}"><b>${v(red)}</b><span>${bi('kpi_red')}</span></div>
+    <div class="kpi"><b>${v(kg(shortKg))}</b><span>${bi('kpi_kg')}</span></div>`;
+}
+
+function showKeyForm(msgKey) {
+  $('#keyForm').hidden = false;
+  $('#keyMsg').innerHTML = bi(msgKey);
+  $('#keyMsg').classList.toggle('key-msg-error', msgKey === 'officer_key_wrong');
+  $('#officerKey').focus();
 }
 
 async function load() {
@@ -87,10 +106,22 @@ async function load() {
   S.loading = true; S.error = false; render();
   try {
     const q = `state=${encodeURIComponent(state)}${month ? `&month=${encodeURIComponent(month)}` : ''}`;
-    const res = await fetch(`/api/shops/summary?${q}`);
+    const key = getKey();
+    const res = await fetch(`/api/shops/summary?${q}`, key ? { headers: { 'x-officer-key': key } } : {});
+    if (res.status === 401) {
+      S.shops = []; S.hidden = { shops: 0, reports: 0 }; S.loading = false; S.locked = true;
+      showKeyForm(key ? 'officer_key_wrong' : 'officer_key_needed');
+      if (key) setKey('');
+      render();
+      return;
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
+    $('#keyForm').hidden = true;
+    S.locked = false;
     S.shops = Array.isArray(data.shops) ? data.shops : [];
+    S.hidden = data.hidden && Number.isFinite(data.hidden.shops) ? data.hidden : { shops: 0, reports: 0 };
+    S.access = data.access || null;
     if (!S.monthPicked && /^\d{4}-\d{2}$/.test(data.month || '')) $('#monthSel').value = data.month;
   } catch {
     S.shops = []; S.error = true;
@@ -118,6 +149,12 @@ async function init() {
   $('#monthSel').max = currentMonth();
 
   document.addEventListener('langchange', () => { renderStatic(); render(); });
+  $('#keyForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    setKey($('#officerKey').value.trim());
+    $('#officerKey').value = '';
+    load();
+  });
   $('#stateSel').addEventListener('change', load);
   $('#monthSel').addEventListener('change', () => { S.monthPicked = Boolean($('#monthSel').value); load(); });
   $('#sortSel').addEventListener('change', (e) => {

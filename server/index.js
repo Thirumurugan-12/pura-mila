@@ -3,13 +3,13 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { parseUtterance } from './parse.js';
 import { checkReceipt, CARD_TYPES, ValidationError } from './rules.js';
 import { speechFor, buildSlip, moneyText, SPLIT_NOTE, LANGUAGES, currentMonth, isMonth, makeRefId, REF_ID_RE } from './slip.js';
 import { createStore } from './store.js';
 import { seedDemo } from './seed.js';
-import { summariseShops } from './summary.js';
+import { boardSummary } from './summary.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -56,6 +56,15 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
 
   const api = express.Router();
   const sarvamKey = Boolean(env.SARVAM_API_KEY && env.SARVAM_API_KEY.trim());
+  // With OFFICER_KEY set, only officials holding the key can read the shop board. Without it the board
+  // is open, which is fine for the demo and is reported as access: 'open-demo'.
+  const officerKey = (env.OFFICER_KEY || '').trim();
+  const keyOk = (given) => {
+    if (!officerKey) return true;
+    const a = Buffer.from(String(given || ''));
+    const b = Buffer.from(officerKey);
+    return a.length === b.length && timingSafeEqual(a, b);
+  };
 
   api.get('/health', (req, res) => {
     res.json({
@@ -169,6 +178,9 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
   });
 
   api.get('/shops/summary', (req, res) => {
+    if (!keyOk(req.get('x-officer-key'))) {
+      return res.status(401).json({ error: 'Officer key required to view the shop board', field: 'officer_key' });
+    }
     const state = req.query.state ? String(req.query.state).toUpperCase() : null;
     if (state && !ent.states[state]) throw new ValidationError(`Unknown state "${req.query.state}"`, 'state');
     let month = readMonth(req.query.month);
@@ -178,8 +190,9 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
       const months = all.filter((r) => !state || r.state === state).map((r) => r.month).sort();
       if (months.length) month = months[months.length - 1];
     }
-    const shops = summariseShops(all, { state, month });
-    res.json({ month, state, demo: shops.some((s) => s.demo), shops });
+    const board = boardSummary(all, { state, month });
+    res.set('Cache-Control', 'no-store');
+    res.json({ month, state, access: officerKey ? 'restricted' : 'open-demo', demo: board.shops.some((s) => s.demo), ...board });
   });
 
   api.use((req, res) => res.status(404).json({ error: `No such endpoint: ${req.method} ${req.originalUrl}` }));
@@ -213,7 +226,7 @@ if (isMain) {
   const server = app.listen(port, () => {
     const hasUi = fs.existsSync(path.join(PUBLIC_DIR, 'index.html'));
     console.log(
-      `Pura Mila? running on http://localhost:${port} — no keys needed (speech: browser${process.env.SARVAM_API_KEY ? ', SARVAM_API_KEY set' : ', SARVAM_API_KEY not set'}). ` +
+      `Pura Mila? running on http://localhost:${port} — no keys needed (speech: browser${process.env.SARVAM_API_KEY ? ', SARVAM_API_KEY set' : ', SARVAM_API_KEY not set'}; officer board: ${process.env.OFFICER_KEY ? 'needs OFFICER_KEY' : 'open (demo), set OFFICER_KEY to restrict'}). ` +
         `Rules ${ent.version || '?'} for ${Object.keys(ent.states).join(', ')}. Reports: ${store.count()}${seeded ? ` (seeded ${seeded} demo)` : ''}. Store: ${store.file}.` +
         (hasUi ? '' : ' public/index.html missing: serving placeholder page.'),
     );

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkReceipt, computeEntitlement, ValidationError } from '../server/rules.js';
 import { speechFor, buildSlip, makeRefId, REF_ID_RE, moneyText } from '../server/slip.js';
-import { summariseShops } from '../server/summary.js';
+import { summariseShops, boardSummary, MIN_REPORTS_SHOWN } from '../server/summary.js';
 import { buildDemoReports, seedDemo, monthBefore, DEMO_MONTHS } from '../server/seed.js';
 import { ent, GRAINS, STATES, expectedEntitlement } from './helpers.js';
 
@@ -207,4 +207,12 @@ test('TN entitlement comes from the JSON and totals follow NFSA', { skip: !ent.s
   const slip = buildSlip(ent, r, { month: '2026-11' });
   assert.equal(slip.stateNameTa, ent.states.TN.nameTa);
   assert.match(slip.sayThisTa, /ரேஷன் கடையில்/);
+});
+
+test('board: shops under the minimum are held back as counts only', () => {
+  const mk = (shopId, n, short) => Array.from({ length: n }, (_, i) => ({ state: 'UP', month: '2026-11', shopId, shortTotal: i < short ? 3 : 0 }));
+  const b = boardSummary([...mk('A', 5, 3), ...mk('B', 4, 4), ...mk('C', 1, 1)], { state: 'UP', month: '2026-11' });
+  assert.deepEqual(b.shops.map((s) => [s.shopId, s.flag]), [['A', 'RED']]);
+  assert.deepEqual(b.hidden, { shops: 2, reports: 5 });
+  assert.equal(b.minReports, MIN_REPORTS_SHOWN);
 });

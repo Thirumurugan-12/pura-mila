@@ -4,7 +4,7 @@ import { parseUtterance } from './lib/parse.js';
 import { checkReceipt, CARD_TYPES, ValidationError } from './lib/rules.js';
 import { speechFor, buildSlip, moneyText, SPLIT_NOTE, LANGUAGES, currentMonth, isMonth, makeRefId, REF_ID_RE } from './lib/slip.js';
 import { seedDemo } from './lib/seed.js';
-import { summariseShops } from './lib/summary.js';
+import { boardSummary } from './lib/summary.js';
 
 const KEY = 'pm.static.reports';
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } }
@@ -101,8 +101,8 @@ async function handle(url, method, body) {
       const months = all.filter((r) => !state || r.state === state).map((r) => r.month).sort();
       if (months.length) month = months[months.length - 1];
     }
-    const shops = summariseShops(all, { state, month });
-    return json(200, { month, state, demo: shops.some((s) => s.demo), shops });
+    const board = boardSummary(all, { state, month });
+    return json(200, { month, state, access: 'open-demo', demo: board.shops.some((s) => s.demo), ...board });
   }
   return json(404, { error: `No such endpoint: ${method} ${p}` });
 }

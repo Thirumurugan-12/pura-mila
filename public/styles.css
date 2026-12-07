@@ -575,3 +575,12 @@ th[aria-sort="ascending"] .sort-btn svg { transform: rotate(180deg); }
   .say { background: #fff; border-color: #000; }
   .slip-table th, .slip-table td { border-color: #999; }
 }
+
+/* officer key form and held-back shops note */
+.key-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--surface); border: 1.5px solid var(--line-strong); }
+.key-form[hidden] { display: none; }
+.key-form .key-msg { grid-column: 1 / -1; margin: 0; color: var(--ink-2); }
+.key-form .key-msg-error { color: var(--red); font-weight: 700; }
+.key-form .key-msg:empty { display: none; }
+.hidden-note { margin-top: 12px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 560px) { .key-form { grid-template-columns: 1fr; } }

@@ -41,8 +41,17 @@
       <main id="main">
         <div class="banner" role="note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5M12 7.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <p><b data-i18n-one="demo_data"></b> — <span data-i18n="demo_data_body"></span></p>
+          <p><b data-i18n-one="demo_data"></b> — <span data-i18n="demo_data_body"></span> <span id="accessNote" hidden></span></p>
         </div>
+
+        <form class="key-form" id="keyForm" hidden>
+          <div class="field">
+            <label for="officerKey" data-i18n="officer_key_label"></label>
+            <input id="officerKey" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn-green" type="submit" data-i18n="officer_key_btn"></button>
+          <p class="key-msg" id="keyMsg" role="alert"></p>
+        </form>
 
         <div class="controls">
           <div class="field">
@@ -75,6 +84,7 @@
             <tbody id="shopRows"></tbody>
           </table>
         </div>
+        <p class="hidden-note" id="hiddenNote" aria-live="polite" hidden></p>
         <p class="rules" data-i18n="rules_note"></p>
       </main>
 

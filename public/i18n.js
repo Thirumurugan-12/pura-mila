@@ -237,10 +237,28 @@ export const STR = {
   no_reports: { hi: 'इस महीने कोई रिपोर्ट नहीं', en: 'No reports for this state and month yet', ta: 'இந்த மாதம் அறிக்கைகள் இல்லை' },
   load_failed: { hi: 'डेटा नहीं मिला। क्या सर्वर चल रहा है?', en: 'Could not load the board. Is the server running?', ta: 'தரவை ஏற்ற முடியவில்லை. சர்வர் இயங்குகிறதா?' },
   rules_note: {
-    hi: 'लाल: 5+ रिपोर्टें और आधी या ज़्यादा में कमी। पीला: 3+ रिपोर्टें और 25%+ में कमी। कमी = हक़ से 0.25 किलो से ज़्यादा कम। रिपोर्टों में नाम या फ़ोन नहीं होता।',
-    en: 'Red: 5+ reports and ≥50% short. Amber: 3+ reports and ≥25% short. “Short” means more than 0.25 kg below entitlement. Reports carry no names or phone numbers.',
-    ta: 'சிவப்பு: 5+ அறிக்கைகள், ≥50% குறைவு. மஞ்சள்: 3+ அறிக்கைகள், ≥25% குறைவு. “குறைவு” = உரிமையை விட 0.25 கிலோவுக்கு மேல் குறைவு. அறிக்கைகளில் பெயரோ தொலைபேசியோ இல்லை.',
+    hi: 'लाल: आधी या ज़्यादा रिपोर्टों में कमी। पीला: 25%+ में कमी। कमी = हक़ से 0.25 किलो से ज़्यादा कम। परिवारों की सुरक्षा के लिए कोई दुकान तभी दिखती है जब उस महीने उसकी कम से कम 5 रिपोर्टें हों। रिपोर्टों में नाम या फ़ोन नहीं होता।',
+    en: 'Red: ≥50% of reports short. Amber: ≥25% short. “Short” means more than 0.25 kg below entitlement. To protect families, a shop is listed only once it has at least 5 reports in the month. Reports carry no names or phone numbers.',
+    ta: 'சிவப்பு: ≥50% அறிக்கைகளில் குறைவு. மஞ்சள்: ≥25% குறைவு. “குறைவு” = உரிமையை விட 0.25 கிலோவுக்கு மேல் குறைவு. குடும்பங்களைப் பாதுகாக்க, ஒரு மாதத்தில் குறைந்தது 5 அறிக்கைகள் வந்த கடை மட்டுமே காட்டப்படும். அறிக்கைகளில் பெயரோ தொலைபேசியோ இல்லை.',
   },
+  hidden_note: {
+    hi: 'नहीं दिखाई गईं: {s} दुकान(ें), कुल {r} रिपोर्ट। हर एक की 5 से कम रिपोर्टें हैं, ताकि रिपोर्ट करने वाले परिवार पहचाने न जा सकें।',
+    en: 'Not shown: {s} shop(s) with {r} report(s) in all. Each has fewer than 5 reports, so the families who reported cannot be identified.',
+    ta: 'காட்டப்படவில்லை: {s} கடை(கள்), மொத்தம் {r} அறிக்கை(கள்). ஒவ்வொன்றுக்கும் 5-க்குக் குறைவான அறிக்கைகள், அதனால் தெரிவித்த குடும்பங்களை அடையாளம் காண முடியாது.',
+  },
+  board_open_demo: {
+    hi: 'डेमो में यह बोर्ड सबके लिए खुला है; असली उपयोग में OFFICER_KEY लगाकर इसे सिर्फ़ अधिकारियों तक सीमित करें।',
+    en: 'In this demo the board is open to anyone; in real use, set OFFICER_KEY so only officials can see it.',
+    ta: 'இந்த டெமோவில் பலகை அனைவருக்கும் திறந்துள்ளது; உண்மையான பயன்பாட்டில் OFFICER_KEY அமைத்து அதிகாரிகளுக்கு மட்டும் கட்டுப்படுத்தவும்.',
+  },
+  officer_key_label: { hi: 'अधिकारी कुंजी', en: 'Officer key', ta: 'அதிகாரி விசை' },
+  officer_key_btn: { hi: 'बोर्ड खोलें', en: 'Open the board', ta: 'பலகையைத் திற' },
+  officer_key_needed: {
+    hi: 'यह बोर्ड सिर्फ़ अधिकारियों के लिए है। अपनी कुंजी डालें।',
+    en: 'This board is for officials only. Enter your key.',
+    ta: 'இந்தப் பலகை அதிகாரிகளுக்கு மட்டும். உங்கள் விசையை உள்ளிடவும்.',
+  },
+  officer_key_wrong: { hi: 'कुंजी सही नहीं है।', en: 'That key is not right.', ta: 'விசை சரியில்லை.' },
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

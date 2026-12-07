@@ -7,6 +7,8 @@ services:
       - PORT=3000
       # Optional. Leave empty: the app works without any key (browser speech).
       - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      # Optional. Set it so only officials holding the key can open the shop board.
+      - OFFICER_KEY=${OFFICER_KEY:-}
     volumes:
       - reports:/app/server/store
     restart: unless-stopped

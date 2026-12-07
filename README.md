@@ -18,6 +18,8 @@ Open **http://localhost:3000** in Chrome. No `.env`, API key or account is neede
 - Citizen app: http://localhost:3000
 - Officer view (shop transparency board): http://localhost:3000/officer.html
 
+**Protecting families who report.** Reports store no name or phone. The board lists a shop only once it has at least 5 reports that month; smaller shops appear only as a count, so a dealer cannot tell which family reported. Set `OFFICER_KEY` (in `.env` or `OFFICER_KEY=... docker compose up`) and the board asks for that key; without it the board is open, as it is in the demo. The static GitHub Pages build cannot hold a key, so its board is always open demo data.
+
 Without Docker: `npm ci && npm start` (Node 20+). Tests: `npm test`.
 
 ## Try it in 60 seconds

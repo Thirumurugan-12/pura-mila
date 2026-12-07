@@ -100,3 +100,42 @@ test('api: TN SHORT check and Tamil parse', { skip: !ent.states.TN }, async () =
   const sum = await (await fetch(base + '/api/shops/summary?state=TN')).json();
   assert.equal(sum.shops[0].flag, 'RED');
 });
+
+test('api: a shop with fewer than 5 reports is counted, never listed', async () => {
+  const month = '2026-03';
+  const save = (shopId) => post('/api/reports', { consent: true, state: 'UP', cardType: 'PHH', members: 4, received: { rice: 6, wheat: 9 }, shopId, month });
+  for (let i = 0; i < 2; i++) assert.equal((await save('777')).status, 201);
+  for (let i = 0; i < 5; i++) assert.equal((await save('888')).status, 201);
+  const j = await (await fetch(`${base}/api/shops/summary?state=UP&month=${month}`)).json();
+  assert.deepEqual(j.shops.map((s) => s.shopId), ['888']);
+  assert.deepEqual(j.hidden, { shops: 1, reports: 2 });
+  assert.equal(j.minReports, 5);
+  assert.equal(j.access, 'open-demo');
+  assert.ok(!JSON.stringify(j).includes('777'), 'held-back shop number must not appear anywhere');
+});
+
+test('api: with OFFICER_KEY set, the board needs the key', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'puramila-key-'));
+  const s = createStore(d);
+  seedDemo(s, ent);
+  const app = createApp({ entitlements: ent, store: s, env: { OFFICER_KEY: 'sakhi-2026' } });
+  let srv;
+  await new Promise((r) => (srv = app.listen(0, r)));
+  const b = `http://127.0.0.1:${srv.address().port}/api/shops/summary?state=UP`;
+  try {
+    assert.equal((await fetch(b)).status, 401);
+    assert.equal((await fetch(b, { headers: { 'x-officer-key': 'wrong' } })).status, 401);
+    assert.equal((await fetch(b, { headers: { 'x-officer-key': 'sakhi-2026-longer' } })).status, 401);
+    const ok = await fetch(b, { headers: { 'x-officer-key': 'sakhi-2026' } });
+    assert.equal(ok.status, 200);
+    const j = await ok.json();
+    assert.equal(j.access, 'restricted');
+    assert.equal(j.shops[0].flag, 'RED');
+    // citizens can still check and save without any key
+    const c = await fetch(b.replace('/shops/summary?state=UP', '/check'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state: 'UP', cardType: 'PHH', members: 5, received: { rice: 8, wheat: 12 } }) });
+    assert.equal(c.status, 200);
+  } finally {
+    srv.close();
+    fs.rmSync(d, { recursive: true, force: true });
+  }
+});
