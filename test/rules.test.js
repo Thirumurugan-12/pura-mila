@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { checkReceipt, computeEntitlement, ValidationError } from '../server/rules.js';
 import { speechFor, buildSlip, makeRefId, REF_ID_RE, moneyText } from '../server/slip.js';
 import { summariseShops } from '../server/summary.js';
-import { buildDemoReports } from '../server/seed.js';
+import { buildDemoReports, seedDemo, monthBefore, DEMO_MONTHS } from '../server/seed.js';
 import { ent, GRAINS, STATES, expectedEntitlement } from './helpers.js';
 
 const ST = STATES.includes('UP') ? 'UP' : STATES[0];
@@ -142,6 +142,45 @@ test('seed: one RED per demo design (2 UP + 1 TN), 1 AMBER, rest OK, all demo', 
   assert.equal(flags.filter((f) => f === 'AMBER').length, 1);
   assert.equal(flags.length, 9);
   assert.equal(summariseShops(reports, { state: 'TN', month: '2026-11' })[0].flag, 'RED');
+});
+
+const memStore = (recs = []) => ({ list: () => recs.slice(), addMany(r) { recs.push(...r); return r.length; } });
+
+test('seed: monthBefore crosses year boundaries', () => {
+  assert.equal(monthBefore('2026-12', 0), '2026-12');
+  assert.equal(monthBefore('2026-12', 2), '2026-10');
+  assert.equal(monthBefore('2027-01', 1), '2026-12');
+});
+
+test('seed: demo data covers this month and the ones before it', () => {
+  const store = memStore();
+  seedDemo(store, ent, new Date('2026-12-07T10:00:00Z'));
+  const months = new Set(store.list().map((r) => r.month));
+  assert.deepEqual([...months].sort(), ['2026-10', '2026-11', '2026-12'].slice(-DEMO_MONTHS));
+  for (const m of months) {
+    const red = STATES.flatMap((s) => summariseShops(store.list(), { state: s, month: m })).filter((s) => s.flag === 'RED');
+    assert.equal(red.length, 3, `3 RED shops in ${m}`);
+  }
+});
+
+test('seed: a store seeded in November still has a December board after restart', () => {
+  const store = memStore();
+  seedDemo(store, ent, new Date('2026-11-30T10:00:00Z'));
+  assert.ok(!store.list().some((r) => r.month === '2026-12'));
+  const added = seedDemo(store, ent, new Date('2026-12-01T03:00:00Z'));
+  assert.ok(added > 0);
+  assert.ok(summariseShops(store.list(), { state: 'UP', month: '2026-12' }).length >= 5);
+  // a second start in the same month adds nothing
+  assert.equal(seedDemo(store, ent, new Date('2026-12-07T10:00:00Z')), 0);
+});
+
+test('seed: real reports are kept and do not block demo data', () => {
+  const real = { id: 'x', month: '2026-12', state: 'UP', shopId: '999', shortTotal: 0, status: 'FULL' };
+  const store = memStore([real]);
+  seedDemo(store, ent, new Date('2026-12-07T10:00:00Z'));
+  const list = store.list();
+  assert.ok(list.includes(real));
+  assert.ok(list.some((r) => r.demo && r.state === 'UP' && r.month === '2026-12'));
 });
 
 test('speech and slip come in hi, en and ta', () => {

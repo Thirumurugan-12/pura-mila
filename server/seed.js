@@ -1,5 +1,5 @@
 // Demo reports so the officer view has something to show on first start.
-// 5 UP, 2 Bihar and 2 Tamil Nadu shops, ~50 reports in the current month.
+// 5 UP, 2 Bihar and 2 Tamil Nadu shops, ~50 reports a month, for the current month and the two before it.
 // Three shops are clearly RED (two UP, one TN), one AMBER, the rest OK. All marked demo:true.
 import { randomUUID } from 'node:crypto';
 import { checkReceipt } from './rules.js';
@@ -30,11 +30,20 @@ function mulberry32(seed) {
   };
 }
 
-export function buildDemoReports(ent, now = new Date()) {
-  const rand = mulberry32(20261130);
-  const month = currentMonth(now);
+// 'YYYY-MM' of the month `back` months before `month`.
+export function monthBefore(month, back) {
   const [y, m] = month.split('-').map(Number);
-  const daysSoFar = Math.max(1, Math.min(28, Number(now.toISOString().slice(8, 10))));
+  const d = new Date(Date.UTC(y, m - 1 - back, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+// Demo reports for one month (default: the current month). A past month spreads reports over 28 days;
+// the current month only over the days so far. Flags per shop are the same every month by design.
+export function buildDemoReports(ent, now = new Date(), month = currentMonth(now)) {
+  const [y, m] = month.split('-').map(Number);
+  const rand = mulberry32(20261130 + y * 12 + m);
+  const isCurrent = month === currentMonth(now);
+  const daysSoFar = isCurrent ? Math.max(1, Math.min(28, Number(now.toISOString().slice(8, 10)))) : 28;
   const out = [];
   for (const shop of DEMO_SHOPS) {
     if (!ent.states[shop.state]) continue;
@@ -75,15 +84,22 @@ export function buildDemoReports(ent, now = new Date()) {
   return out.sort((a, b) => a.ts.localeCompare(b.ts));
 }
 
+export const DEMO_MONTHS = 3;
+
 /**
- * Seed demo data when the store is empty, or for any state that has no reports
- * at all yet (e.g. a state added to data/entitlements.json later).
- * Returns the number of reports added.
+ * Keep demo data in the current month and the DEMO_MONTHS - 1 months before it, so the officer
+ * board is never empty after a month changes. A state and month that already has demo reports is
+ * left alone; real reports are never touched. Returns the number of reports added.
  */
-export function seedIfEmpty(store, ent, now = new Date()) {
+export function seedDemo(store, ent, now = new Date()) {
   const existing = store.list();
-  const haveStates = new Set(existing.map((r) => r.state));
-  const reports = buildDemoReports(ent, now).filter((r) => existing.length === 0 || !haveStates.has(r.state));
+  const have = new Set(existing.filter((r) => r.demo).map((r) => `${r.state}|${r.month}`));
+  const thisMonth = currentMonth(now);
+  const reports = [];
+  for (let back = 0; back < DEMO_MONTHS; back++) {
+    const month = monthBefore(thisMonth, back);
+    reports.push(...buildDemoReports(ent, now, month).filter((r) => !have.has(`${r.state}|${r.month}`)));
+  }
   if (reports.length) store.addMany(reports);
   return reports.length;
 }

@@ -3,7 +3,7 @@
 import { parseUtterance } from './lib/parse.js';
 import { checkReceipt, CARD_TYPES, ValidationError } from './lib/rules.js';
 import { speechFor, buildSlip, moneyText, SPLIT_NOTE, LANGUAGES, currentMonth, isMonth, makeRefId, REF_ID_RE } from './lib/slip.js';
-import { seedIfEmpty } from './lib/seed.js';
+import { seedDemo } from './lib/seed.js';
 import { summariseShops } from './lib/summary.js';
 
 const KEY = 'pm.static.reports';
@@ -20,7 +20,7 @@ const store = {
 const origFetch = window.fetch.bind(window);
 const ready = (async () => {
   const ent = await (await origFetch('data/entitlements.json')).json();
-  seedIfEmpty(store, ent);
+  seedDemo(store, ent);
   return ent;
 })();
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });

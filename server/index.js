@@ -8,7 +8,7 @@ import { parseUtterance } from './parse.js';
 import { checkReceipt, CARD_TYPES, ValidationError } from './rules.js';
 import { speechFor, buildSlip, moneyText, SPLIT_NOTE, LANGUAGES, currentMonth, isMonth, makeRefId, REF_ID_RE } from './slip.js';
 import { createStore } from './store.js';
-import { seedIfEmpty } from './seed.js';
+import { seedDemo } from './seed.js';
 import { summariseShops } from './summary.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -207,7 +207,7 @@ if (isMain) {
   const ent = loadEntitlements();
   const dataDir = process.env.DATA_DIR || path.join(__dirname, 'store');
   const store = createStore(dataDir);
-  const seeded = seedIfEmpty(store, ent);
+  const seeded = seedDemo(store, ent);
   const app = createApp({ entitlements: ent, store });
   const port = Number(process.env.PORT) || 3000;
   const server = app.listen(port, () => {

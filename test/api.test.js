@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../server/index.js';
 import { createStore } from '../server/store.js';
-import { seedIfEmpty } from '../server/seed.js';
+import { seedDemo } from '../server/seed.js';
 import { ent } from './helpers.js';
 
 let server, base, dir, store;
@@ -13,7 +13,7 @@ let server, base, dir, store;
 before(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'puramila-'));
   store = createStore(dir);
-  seedIfEmpty(store, ent);
+  seedDemo(store, ent);
   const app = createApp({ entitlements: ent, store, env: {} });
   await new Promise((r) => (server = app.listen(0, r)));
   base = `http://127.0.0.1:${server.address().port}`;

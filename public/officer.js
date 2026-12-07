@@ -81,14 +81,17 @@ function render() {
 
 async function load() {
   const state = $('#stateSel').value;
-  const month = $('#monthSel').value || currentMonth();
+  // Until someone picks a month, let the server choose: it falls back to the latest month with data.
+  const month = S.monthPicked ? $('#monthSel').value : '';
   try { localStorage.setItem('pm.state', state); } catch { /* noop */ }
   S.loading = true; S.error = false; render();
   try {
-    const res = await fetch(`/api/shops/summary?state=${encodeURIComponent(state)}&month=${encodeURIComponent(month)}`);
+    const q = `state=${encodeURIComponent(state)}${month ? `&month=${encodeURIComponent(month)}` : ''}`;
+    const res = await fetch(`/api/shops/summary?${q}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     S.shops = Array.isArray(data.shops) ? data.shops : [];
+    if (!S.monthPicked && /^\d{4}-\d{2}$/.test(data.month || '')) $('#monthSel').value = data.month;
   } catch {
     S.shops = []; S.error = true;
   }
@@ -110,12 +113,13 @@ async function init() {
   S.pick = params.get('state') || saved || 'UP';
   if (!S.states.some((s) => s.code === S.pick)) S.pick = S.states[0].code;
   renderStatic();
+  S.monthPicked = Boolean(params.get('month'));
   $('#monthSel').value = params.get('month') || currentMonth();
   $('#monthSel').max = currentMonth();
 
   document.addEventListener('langchange', () => { renderStatic(); render(); });
   $('#stateSel').addEventListener('change', load);
-  $('#monthSel').addEventListener('change', load);
+  $('#monthSel').addEventListener('change', () => { S.monthPicked = Boolean($('#monthSel').value); load(); });
   $('#sortSel').addEventListener('change', (e) => {
     const key = e.target.value;
     S.sort = { key, dir: key === 'shopId' ? 'asc' : 'desc' };
