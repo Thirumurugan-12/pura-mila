@@ -203,6 +203,22 @@ export const STR = {
   sp_network: { hi: 'आवाज़ पहचानने की सेवा से जुड़ नहीं पाए। कृपया टाइप करें।', en: 'Could not reach the speech service. Please type instead.', ta: 'குரல் சேவையை அணுக முடியவில்லை. தட்டச்சு செய்யுங்கள்.' },
   sp_error: { hi: 'आवाज़ पहचानने में दिक्कत आई। फिर से कोशिश करें या टाइप करें।', en: 'Something went wrong with voice input. Try again or type.', ta: 'குரல் உள்ளீட்டில் சிக்கல். மீண்டும் முயலுங்கள் அல்லது தட்டச்சு செய்யுங்கள்.' },
 
+  // talk live (Gemini Live)
+  live_btn: { hi: 'बात करें (लाइव)', en: 'Talk live', ta: 'நேரடியாகப் பேசுங்கள்' },
+  live_title: { hi: 'बोलिए, मैं सुन रहा हूँ', en: 'Speak, I am listening', ta: 'பேசுங்கள், கேட்கிறேன்' },
+  live_connecting: { hi: 'जुड़ रहा है…', en: 'Connecting…', ta: 'இணைக்கிறது…' },
+  live_listening: { hi: 'सुन रहा है', en: 'Listening', ta: 'கேட்கிறது' },
+  live_speaking: { hi: 'बोल रहा है', en: 'Speaking', ta: 'பேசுகிறது' },
+  live_ended: { hi: 'बातचीत ख़त्म', en: 'Call ended', ta: 'உரையாடல் முடிந்தது' },
+  live_error: { hi: 'लाइव बातचीत नहीं हो पाई। माइक या टाइप करके जाँचें।', en: 'Live talk is not available right now. Use the mic or type instead.', ta: 'நேரடி உரையாடல் இப்போது இல்லை. மைக் அல்லது தட்டச்சு பயன்படுத்தவும்.' },
+  live_stop: { hi: 'बातचीत बंद करें', en: 'End the call', ta: 'உரையாடலை முடி' },
+  live_you: { hi: 'आप', en: 'You', ta: 'நீங்கள்' },
+  live_agent: { hi: 'पूरा मिला?', en: 'Pura Mila?', ta: 'பூரா மிலா?' },
+  live_note: {
+    hi: 'आवाज़ Google Gemini (Vertex AI) से चलती है। हक़ और कमी का हिसाब हमेशा तय सरकारी नियमों से होता है, AI से नहीं। नाम, फ़ोन या आधार न बताएँ।',
+    en: 'Voice runs on Google Gemini (Vertex AI). Your entitlement and shortfall are always worked out by fixed government rules, never by the AI. Do not say your name, phone or Aadhaar.',
+    ta: 'குரல் Google Gemini (Vertex AI) மூலம் இயங்குகிறது. உரிமையும் குறைவும் எப்போதும் நிலையான அரசு விதிகளால் கணக்கிடப்படும், AI-ஆல் அல்ல. பெயர், தொலைபேசி அல்லது ஆதார் சொல்ல வேண்டாம்.',
+  },
   // officer board
   board_title: { hi: 'दुकान पारदर्शिता बोर्ड', en: 'Shop transparency board', ta: 'கடை வெளிப்படைத்தன்மை பலகை' },
   board_lead: {

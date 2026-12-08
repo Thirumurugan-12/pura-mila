@@ -9,8 +9,15 @@ services:
       - SARVAM_API_KEY=${SARVAM_API_KEY:-}
       # Optional. Set it so only officials holding the key can open the shop board.
       - OFFICER_KEY=${OFFICER_KEY:-}
+      # Optional "Talk live" (Gemini Live on Vertex AI). Needs gcloud credentials inside the container:
+      # uncomment the credentials volume below after `gcloud auth application-default login`.
+      - GEMINI_LIVE=${GEMINI_LIVE:-}
+      - GOOGLE_CLOUD_PROJECT=${GOOGLE_CLOUD_PROJECT:-}
+      - GOOGLE_CLOUD_LOCATION=${GOOGLE_CLOUD_LOCATION:-asia-south1}
+      # - GOOGLE_APPLICATION_CREDENTIALS=/gcloud/application_default_credentials.json
     volumes:
       - reports:/app/server/store
+      # - ~/.config/gcloud/application_default_credentials.json:/gcloud/application_default_credentials.json:ro
     restart: unless-stopped
 
 volumes:

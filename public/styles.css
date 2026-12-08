@@ -584,3 +584,14 @@ th[aria-sort="ascending"] .sort-btn svg { transform: rotate(180deg); }
 .key-form .key-msg:empty { display: none; }
 .hidden-note { margin-top: 12px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
 @media (max-width: 560px) { .key-form { grid-template-columns: 1fr; } }
+
+/* Talk live (Gemini Live) */
+.live-state { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: var(--green); margin: 8px 0 14px; }
+.live-state::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+.live-state.is-speaking { color: var(--turmeric-ink); }
+.live-state.is-error { color: var(--red); }
+.live-log { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; }
+.live-log li { padding: 10px 14px; border-radius: 14px; font-size: 18px; line-height: 1.45; background: var(--surface); border: 1px solid var(--line-strong); }
+.live-log li.you { justify-self: end; background: var(--turmeric-soft); border-color: var(--turmeric-line); }
+.live-log li b { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 2px; }
+.live-note { font-size: 15px; color: var(--ink-2); margin: 0 0 14px; }

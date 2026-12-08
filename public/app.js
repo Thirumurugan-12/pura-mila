@@ -8,6 +8,7 @@ import {
   LANGS, initLang, getLang, isExplicit, secLang, setLang, pick, t, t2, bi, biObj,
   applyI18n, renderLangSwitch, esc,
 } from './i18n.js';
+import { startLive, liveSupported } from './live.js';
 
 // ---------- helpers ----------
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -752,6 +753,68 @@ async function saveReport() {
   }
 }
 
+// ---------- talk live (Gemini Live on Vertex AI, optional) ----------
+const LIVE = { session: null, role: null, bubble: null, gotResult: false, endTimer: null };
+
+function liveStatus(st) {
+  const el = $('#liveState');
+  el.className = `live-state${st === 'speaking' ? ' is-speaking' : ''}${st === 'error' ? ' is-error' : ''}`;
+  el.innerHTML = bi(st === 'error' ? 'live_error' : `live_${st}`);
+  // After the verdict has been spoken, end the call so it does not keep listening (and billing).
+  if (st === 'listening' && LIVE.gotResult) {
+    clearTimeout(LIVE.endTimer);
+    LIVE.endTimer = setTimeout(() => stopLive(), 1500);
+  }
+  if (st === 'ended' || st === 'error') LIVE.session = null;
+}
+
+function liveLine(role, text) {
+  if (!text) return;
+  if (LIVE.role !== role || !LIVE.bubble) {
+    LIVE.role = role;
+    LIVE.bubble = document.createElement('li');
+    LIVE.bubble.className = role;
+    LIVE.bubble.innerHTML = `<b>${esc(t(role === 'you' ? 'live_you' : 'live_agent'))}</b><span></span>`;
+    $('#liveLog').append(LIVE.bubble);
+  }
+  LIVE.bubble.querySelector('span').textContent += text;
+  $('#liveLog').scrollTop = $('#liveLog').scrollHeight;
+}
+
+async function runLive() {
+  cancelFlow(); endDemo(); cancelSpeech();
+  if (LIVE.session) return;
+  $('#liveLog').innerHTML = '';
+  Object.assign(LIVE, { role: null, bubble: null, gotResult: false });
+  S.saved = false;
+  show('live');
+  try {
+    LIVE.session = await startLive({
+      lang: getLang(),
+      state: S.state,
+      onStatus: liveStatus,
+      onHeard: (x) => liveLine('you', x),
+      onSaid: (x) => liveLine('agent', x),
+      onResult: ({ check, input }) => {
+        LIVE.gotResult = true;
+        S.lastCheck = check;
+        S.lastInput = { ...input, month: currentMonth() };
+        if (input.state && input.state !== S.state) setState(input.state, { auto: false });
+        renderResult(check);
+        show('result');
+      },
+    });
+  } catch {
+    liveStatus('error');
+  }
+}
+
+function stopLive() {
+  clearTimeout(LIVE.endTimer);
+  LIVE.session?.stop();
+  LIVE.session = null;
+}
+
 // ---------- demo mode ----------
 const DEMOS = [
   {
@@ -899,6 +962,7 @@ async function init() {
       if (!S.states.some((s) => s.code === S.state)) S.state = S.states[0].code;
       renderStates();
     }
+    if (cfg && cfg.live && liveSupported()) $('#liveBtn').hidden = false;
   }).catch(() => { /* fallback states already rendered */ });
 
   api('/api/health').catch(() => {
@@ -916,6 +980,8 @@ async function init() {
     runFlow({ mode: 'voice' });
   });
   $('#typeBtn').addEventListener('click', () => { endDemo(); runFlow({ mode: 'type' }); });
+  $('#liveBtn').addEventListener('click', runLive);
+  $('#liveStop').addEventListener('click', () => { stopLive(); show('home'); });
   $('#demoBtn').addEventListener('click', () => runDemo(getLang() === 'ta' ? 3 : 2));
   for (const b of $$('[data-demo]')) b.addEventListener('click', () => runDemo(Number(b.dataset.demo)));
 
@@ -958,7 +1024,7 @@ async function init() {
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-action]');
     if (!a) return;
-    if (a.dataset.action === 'home') { cancelFlow(); endDemo(); S.currentQ = null; show('home'); }
+    if (a.dataset.action === 'home') { stopLive(); cancelFlow(); endDemo(); S.currentQ = null; show('home'); }
     if (a.dataset.action === 'result') show('result');
   });
 

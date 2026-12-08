@@ -131,6 +131,10 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h1.5M9.5 10H11M13 10h1.5M16.5 10H18M7 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               <span data-i18n="type_instead"></span>
             </button>
+            <button class="btn btn-green" id="liveBtn" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h2M8 8v8M12 5v14M16 8v8M20 11v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span data-i18n="live_btn"></span>
+            </button>
             <button class="btn btn-primary" id="demoBtn" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
               <span data-i18n="demo_btn"></span>
@@ -208,6 +212,17 @@
           <div class="busy" id="busy" hidden><span class="spinner" aria-hidden="true"></span> <span data-i18n="checking"></span></div>
 
           <button class="link-btn" type="button" data-action="home"><span aria-hidden="true">←</span> <span data-i18n="start_over"></span></button>
+        </section>
+
+        <!-- 3b. LIVE (Gemini Live on Vertex AI, optional) -->
+        <section data-screen="live" class="screen" aria-labelledby="liveTitle" hidden>
+          <div class="ask">
+            <h2 id="liveTitle" tabindex="-1" data-focus><span data-i18n="live_title"></span></h2>
+          </div>
+          <div class="live-state" id="liveState" aria-live="polite"></div>
+          <ol class="live-log" id="liveLog" aria-live="polite"></ol>
+          <p class="live-note" data-i18n="live_note"></p>
+          <button class="btn btn-secondary" id="liveStop" type="button"><span data-i18n="live_stop"></span></button>
         </section>
 
         <!-- 4. RESULT -->

@@ -10,6 +10,7 @@ import { speechFor, buildSlip, moneyText, SPLIT_NOTE, LANGUAGES, currentMonth, i
 import { createStore } from './store.js';
 import { seedDemo } from './seed.js';
 import { boardSummary } from './summary.js';
+import { attachLive, liveSettings } from './live.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -101,6 +102,7 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
       languages: LANGUAGES,
       valueRsPerKg: ent.valueRsPerKg ?? null,
       currentMonth: currentMonth(),
+      live: liveSettings(env).enabled,
     });
   });
 
@@ -150,6 +152,8 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
       },
     };
   }
+
+  app.locals.runCheck = runCheck;
 
   api.post('/check', (req, res) => {
     res.json(runCheck(req.body || {}).response);
@@ -231,6 +235,7 @@ if (isMain) {
         (hasUi ? '' : ' public/index.html missing: serving placeholder page.'),
     );
   });
+  attachLive(server, { ent, runCheck: app.locals.runCheck });
   const stop = () => server.close(() => process.exit(0));
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);

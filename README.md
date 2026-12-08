@@ -20,7 +20,17 @@ Open **http://localhost:3000** in Chrome. No `.env`, API key or account is neede
 
 **Protecting families who report.** Reports store no name or phone. The board lists a shop only once it has at least 5 reports that month; smaller shops appear only as a count, so a dealer cannot tell which family reported. Set `OFFICER_KEY` (in `.env` or `OFFICER_KEY=... docker compose up`) and the board asks for that key; without it the board is open, as it is in the demo. The static GitHub Pages build cannot hold a key, so its board is always open demo data.
 
-Without Docker: `npm ci && npm start` (Node 20+). Tests: `npm test`.
+Without Docker: `npm ci && npm start` (Node 22+). Tests: `npm test`.
+
+**Optional: Talk live (Gemini Live on Vertex AI).** A spoken back-and-forth in Hindi, Tamil or English instead of one utterance. Gemini only runs the conversation: it reads the numbers back, waits for "haan", then calls our `check_ration` tool, and the verdict comes from the same fixed NFSA rules as `/api/check`. The model never decides an entitlement. Turn it on with gcloud credentials; the browser never holds a key, our server relays the audio:
+
+```
+gcloud auth application-default login
+gcloud services enable aiplatform.googleapis.com --project YOUR_PROJECT
+GEMINI_LIVE=vertex GOOGLE_CLOUD_PROJECT=YOUR_PROJECT npm start
+```
+
+Defaults: model `gemini-3.8-live`, region `asia-south1` (override with `GEMINI_LIVE_MODEL`, `GOOGLE_CLOUD_LOCATION`), 3 sessions at once (`GEMINI_LIVE_MAX_SESSIONS`), 5 minutes per session. Transcripts are not logged or stored. In Docker, mount your credentials (see `docker-compose.yml`). Without these settings the "Talk live" button is hidden and nothing changes.
 
 ## Try it in 60 seconds
 
@@ -52,7 +62,8 @@ speech (browser Web Speech API, hi-IN)  ->  /api/parse   Hinglish/Hindi -> card 
 |---|---|---|
 | Browser Web Speech API (Chrome) | speech in and out | free; typing fallback is built in. Optional upgrade path: Indic ASR/TTS (e.g. Sarvam) via `SARVAM_API_KEY` in `.env.example`, not required |
 | `data/entitlements.json` | NFSA rules, helplines | plain JSON, editable per state; sources in `data/SOURCES.md` |
-| Node 20 + Express | server | the only runtime dependency; no database, data is stored in a JSON file in a Docker volume |
+| Node 22 + Express | server | no database, data is stored in a JSON file in a Docker volume |
+| Gemini Live on Vertex AI (optional) | Talk live mode | off by default; about $0.02 per minute of talk. If it is off or down, the button is hidden and the one-shot voice and typing paths work as before |
 
 ## Project layout
 
