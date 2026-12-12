@@ -112,3 +112,56 @@ test('parse: state-aware missing skips grains the state never gives', { skip: !e
   const wheatGiven = tn.PHH.perPersonKg.wheat > 0 || tn.AAY.perHouseholdKg.wheat > 0;
   assert.equal(r.missing.includes('wheat'), wheatGiven);
 });
+
+// Off-script sentences a tester tried on 12 Dec 2026. Each one used to give a wrong, confident value.
+// null = the parser must leave it empty so the app asks.
+const OFF_SCRIPT = [
+  ['PHH card, 4 members, sugar 2 kg, rice 20 kg', { cardType: 'PHH', members: 4, rice: 20 }],
+  ['sugar 2 kg, rice 20 kg, toor dal 1 kg, palm oil 1 litre', { rice: 20, wheat: null }],
+  ['10 kilo gehun, 1 kilo cheeni, 2 kilo dal', { wheat: 10, rice: null }],
+  ['AAY nahi, PHH card hai, 4 log, 8 kilo chawal 12 kilo gehun', { cardType: 'PHH', members: 4, rice: 8, wheat: 12 }],
+  ['PHH nahi antyodaya card hai', { cardType: 'AAY' }],
+  ['mera card antyodaya nahi hai, 4 log', { cardType: null, members: 4 }],
+  ['meri aay bahut kam hai', { cardType: null }],
+  ['non priority household card, 4 members, 20 kg rice', { cardType: null, rice: 20 }],
+  ['gehun 20 nahi 12 kilo mila', { wheat: 12 }],
+  ['chawal 15, nahi nahi 12 kilo', { rice: 12 }],
+  ['arisi 20 illa 15 kilo', { rice: 15 }],
+  ['rice not 10 but 8 kg', { rice: 8 }],
+  ['sorry, I mean 8 kg rice not 10', { rice: 8 }],
+  ['gehun 15 kilo hona tha par 10 kilo mila', { wheat: 10 }],
+  ['15 kilo milna chahiye tha, 10 kilo mila gehun', { wheat: 10 }],
+  ['should get 35 kg but got only 30 kg rice', { rice: 30 }],
+  ['entitled to 20 kg rice but got 15', { rice: 15 }],
+  ['2 kilo kam chawal mila, gehun 12 kilo', { rice: null, wheat: 12 }],
+  ['das kilo kam mila gehun', { wheat: null }],
+  ['i got 3 kg less rice', { rice: null }],
+  ['he gave me 2 kg rice short', { rice: null }],
+  ['ek kilo bhi nahi mila gehun', { wheat: 0 }],
+  ['chawal ek kilo bhi nahi mila', { rice: 0 }],
+  ['oru kilo kooda kudukala arisi', { rice: 0 }],
+  ['gehun mila hi nahi', { wheat: 0 }],
+  ['no rice this month', { rice: 0 }],
+  ['didnt get any wheat, 20 kg rice', { wheat: 0, rice: 20 }],
+  ['two and a half kg rice', { rice: 2.5 }],
+  ['5 and a half kg wheat', { wheat: 5.5 }],
+  ['chawal 7 1/2 kg', { rice: 7.5 }],
+  ['dukaan number 12 34 se 10 kilo gehun', { shopId: '1234', wheat: 10 }],
+  ['dukaan number 2 1 4, 10 kilo gehun', { shopId: '214', wheat: 10 }],
+  ['dukaan 214 10 kilo gehun', { shopId: '214', wheat: 10 }],
+  ['10 jan ko 20 kilo gehun mila, 6 log', { members: 6, wheat: 20 }],
+  ['PHH card, rice 8 members 4, wheat 12', { members: 4, rice: 8, wheat: 12 }],
+  ['0 log hai', { members: null }],
+  ['pichle mahine 20 kilo gehun mila tha, is mahine 15 kilo gehun', { wheat: 15 }],
+  ['mai har mahine dukaan aata hoon, 10 kilo chawal milta hai', { rice: 10, wheat: null }],
+  ['dukaan chaurahe par hai, 10 kilo mila', { rice: null }],
+  ['10 kilo aata 5 kilo chawal', { wheat: 10, rice: 5 }],
+];
+
+for (const [text, exp] of OFF_SCRIPT) {
+  test(`parse off-script: ${text}`, () => {
+    const r = p(text);
+    const got = { cardType: r.cardType, members: r.members, shopId: r.shopId, rice: r.received.rice, wheat: r.received.wheat };
+    for (const [k, v] of Object.entries(exp)) assert.equal(got[k], v, `${k} in "${text}"`);
+  });
+}

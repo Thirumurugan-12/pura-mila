@@ -314,8 +314,13 @@ function localNumber(text) {
 }
 const isNone = (x) => /(kuch nahi|kuchh nahi|nahi mila|nahin mila|nothing|none|zero|shunya|कुछ नहीं|नहीं मिला|शून्य|illa|illai|kidaikkala|onnum|இல்லை|கிடைக்கவில்லை|ஒன்றும்)/i.test(x);
 function localCard(x) {
-  if (/(antyodaya|antyoday|anthyodhaya|anthiyodhaya|aay|अंत्योदय|अन्त्योदय|அந்தியோதயா|அந்த்யோதயா)/i.test(x)) return 'AAY';
-  if (/(patra|grihasth|phh|priority|munnurimai|पात्र|गृहस्थ|सामान्य|முன்னுரிமை)/i.test(x)) return 'PHH';
+  // whole words only ("aaya" = came, "aay" alone = income), and never a negated or "non" card
+  const neg = (re) => new RegExp(`(${re.source})\\s+(card\\s+|hai\\s+)?(nahi|nahin|not|illa|नहीं)|\\bnon[\\s-]*(${re.source})`, 'i');
+  const AAY = /\b(antyodaya|antyoday|anthyodaya|anthyodhaya|anthiyodhaya|aay card|aay)\b|अंत्योदय|अन्त्योदय|அந்தியோதயா|அந்த்யோதயா/i;
+  const PHH = /\b(patra|grihasth\w*|phh|priority|munnurimai)\b|पात्र|गृहस्थ|முன்னுரிமை/i;
+  const bareAay = /\baay\b/i.test(x) && !/(antyod|anthyod|anthiyod|अंत्योदय|अन्त्योदय|அந்தி|அந்த்ய)/i.test(x) && !/\baay\s+card|card\s+aay\b/i.test(x);
+  if (AAY.test(x) && !neg(AAY).test(x) && !bareAay) return 'AAY';
+  if (PHH.test(x) && !neg(PHH).test(x)) return 'PHH';
   return null;
 }
 function localGrain(x) {

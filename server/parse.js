@@ -175,8 +175,8 @@ const GRAM_WORDS = toSet(['gram', 'grams', 'gm', 'gms', 'ग्राम', 'க�
 
 const MEMBER_WORDS = toSet([
   'log', 'logon', 'logo', 'loge', 'members', 'member', 'sadasya', 'sadsya', 'naam', 'name', 'names',
-  'vyakti', 'vyaktiyon', 'jan', 'jane', 'people', 'persons', 'person', 'unit', 'units', 'yunit',
-  'लोग', 'लोगों', 'लोगो', 'सदस्य', 'नाम', 'व्यक्ति', 'जन', 'जने', 'यूनिट', 'मेंबर', 'मेम्बर',
+  'vyakti', 'vyaktiyon', 'jane', 'people', 'persons', 'person', 'unit', 'units', 'yunit',
+  'लोग', 'लोगों', 'लोगो', 'सदस्य', 'नाम', 'व्यक्ति', 'जने', 'यूनिट', 'मेंबर', 'मेम्बर',
   'per', 'peru', 'pear', 'nabar', 'nabargal', 'உறுப்பினர்', 'பேர்', 'பேரு', 'நபர்', 'நபர்கள்', 'பெயர்',
 ]);
 const FAMILY_WORDS = toSet([
@@ -194,9 +194,38 @@ const SHOP_FILLER = toSet(['number', 'no', 'nambar', 'nmbr', 'num', 'id', 'sankh
 
 const NEGATION_WORDS = toSet([
   'nahi', 'nahin', 'nai', 'nhi', 'nahee', 'not', 'नहीं', 'नही', 'ना',
-  'illa', 'illai', 'kidaikala', 'kidaikkala', 'kidaikkalai', 'kidaikavillai', 'kidaikkavillai', 'tharala', 'kodukkala', 'varala',
+  'illa', 'illai', 'kudukala', 'kudukkala', 'kodukala', 'kudukkalai', 'kudukale', 'kidaikala', 'kidaikkala', 'kidaikkalai', 'kidaikavillai', 'kidaikkavillai', 'tharala', 'kodukkala', 'varala',
   'இல்லை', 'இல்ல', 'கிடைக்கவில்லை', 'கிடைக்கல', 'தரவில்லை', 'கொடுக்கவில்லை', 'வரவில்லை',
 ]);
+
+// Items handed out at ration shops that are not NFSA grain. They take their own amounts
+// ("sugar 2 kg, rice 20 kg") so those never land on rice or wheat.
+const OTHER_ITEMS = toSet([
+  'sugar', 'cheeni', 'chini', 'shakkar', 'shakar', 'dal', 'daal', 'dhal', 'toor', 'tur', 'arhar', 'chana', 'channa', 'masoor',
+  'oil', 'tel', 'kerosene', 'kerosin', 'mitti', 'salt', 'namak', 'paruppu', 'sakkarai', 'sarkarai', 'ennai', 'ennei',
+  'चीनी', 'शक्कर', 'दाल', 'तेल', 'केरोसिन', 'मिट्टी', 'नमक', 'चना', 'சர்க்கரை', 'பருப்பு', 'எண்ணெய்', 'உப்பு',
+]);
+// Words that say a number is a correction, a wrong value, or the amount owed rather than received.
+const CORRECTION_WORDS = toSet([
+  'nahi', 'nahin', 'nai', 'nhi', 'नहीं', 'नही', 'illa', 'illai', 'இல்லை', 'இல்ல', 'sorry', 'mean', 'matlab', 'galat', 'wrong',
+  'actually', 'balki', 'बल्कि', 'मतलब', 'गलत',
+]);
+const OWED_WORDS = toSet([
+  'hona', 'chahiye', 'chahie', 'should', 'entitled', 'supposed', 'milna', 'milne', 'hota', 'होना', 'चाहिए', 'मिलना',
+  'kidaikkanum', 'kidaikanum', 'venum', 'vendum', 'கிடைக்கணும்', 'கிடைக்க', 'வேண்டும்',
+]);
+// English puts "should/entitled" before the amount; Hindi and Tamil put "hona tha/chahiye" after it.
+const OWED_BEFORE = toSet(['should', 'entitled', 'supposed', 'expected', 'meant']);
+const PAST_MONTH_WORDS = toSet(['pichle', 'pichhle', 'pichla', 'pichhla', 'last', 'previous', 'kadantha', 'kadandha', 'pona', 'पिछले', 'पिछला', 'கடந்த', 'போன']);
+const RECEIVED_WORDS = toSet(['got', 'received', 'only', 'mila', 'mile', 'mili', 'diya', 'diye', 'sirf', 'bas', 'par', 'but', 'lekin', 'kidaichuthu', 'kuduthanga', 'मिला', 'दिया', 'सिर्फ', 'लेकिन', 'पर']);
+// "2 kilo kam" / "3 kg less" / "2 kg short": a shortfall, not an amount received.
+const SHORT_WORDS = toSet(['kam', 'kum', 'kami', 'kammi', 'less', 'short', 'shortage', 'कम', 'कमी', 'kuraivu', 'kammiya', 'korachu', 'kammi', 'குறைவு', 'குறைச்சு']);
+// "ek kilo bhi nahi" / "oru kilo kooda illa" / "not even one kg": zero.
+const EVEN_WORDS = toSet(['bhi', 'भी', 'kooda', 'kuda', 'kuuda', 'கூட', 'even']);
+// "aata" is also "(I) come"; it only counts as a grain next to an amount.
+const AMBIGUOUS_ALIASES = toSet(['aata', 'ata', 'bhat']);
+// Latin-script aliases that may carry Tamil suffixes ("arisiyum"). Hindi/English aliases match whole words only.
+const PREFIX_LATIN = toSet(['arisi', 'arusi', 'arishi', 'kodhumai', 'godhumai', 'gothumai', 'kothumai', 'godumai', 'chawal', 'gehun']);
 
 // Built-in aliases are merged with data/entitlements.json aliases.
 const EXTRA_ALIASES = {
@@ -307,10 +336,30 @@ function toStream(tokens) {
       out.splice(i + 1, 2);
     }
   }
+  // "5 and a half", "two and a half"
+  for (let i = 0; i + 3 < out.length; i++) {
+    const [a, m1, m2, b] = out.slice(i, i + 4);
+    if (a.t === 'num' && Number.isInteger(a.value) && m1.t === 'word' && m1.w === 'and' && m2.t === 'word' && m2.w === 'a' && b.t === 'num' && b.value === 0.5) {
+      a.value += 0.5;
+      a.raw += ' and a half';
+      out.splice(i + 1, 3);
+    }
+  }
+  // "7 1/2" -> 7.5
+  for (let i = 0; i + 1 < out.length; i++) {
+    const a = out[i], b = out[i + 1];
+    if (a.t === 'num' && !a.word && Number.isInteger(a.value) && b.t === 'num' && /\//.test(b.raw) && b.value > 0 && b.value < 1) {
+      a.value += b.value;
+      a.raw += ` ${b.raw}`;
+      out.splice(i + 1, 1);
+    }
+  }
   return out;
 }
 
 // ---------- main parser ----------
+
+const OTHER = '_other';
 
 function buildCommodityIndex(entitlements) {
   const idx = new Map();
@@ -324,7 +373,8 @@ function buildCommodityIndex(entitlements) {
       for (const tok of tokenize(a)) idx.set(tok, key);
     }
   }
-  idx.prefixes = [...idx.entries()].filter(([a]) => a.length >= PREFIX_ALIAS_MIN && !/^\d/.test(a));
+  for (const w of OTHER_ITEMS) if (!idx.has(w)) idx.set(w, OTHER);
+  idx.prefixes = [...idx.entries()].filter(([a, key]) => key !== OTHER && a.length >= PREFIX_ALIAS_MIN && !/^\d/.test(a) && (!/^[a-z]/.test(a) || PREFIX_LATIN.has(a)));
   return idx;
 }
 
@@ -336,6 +386,29 @@ function lookupCommodity(idx, w) {
 }
 
 const round2 = (n) => Math.round(n * 100) / 100;
+
+const NEG_AFTER = /^\s*(?:card\s+|कार्ड\s+|கார்டு\s+|hai\s+|h\s+|है\s+)?(?:nahi|nahin|nhi|nai|not|illa|illai|नहीं|नही|இல்லை|இல்ல)\b/;
+const NEG_BEFORE = /(?:\bnot|\bnon|नॉन|नान)\s*-?\s*$/;
+const CARD_WORD = /(card|kaard|kard|कार्ड|கார்டு|ration|राशन|wala|wali|holder)/;
+/**
+ * First card-type mention that is not negated ("AAY nahi", "card antyodaya nahi hai", "not PHH"),
+ * not "non priority", and, for a bare "aay" (also Hindi for income), next to a card word.
+ */
+function findCard(flat, re, kind) {
+  const g = new RegExp(re.source, 'g');
+  let m;
+  while ((m = g.exec(flat))) {
+    const after = flat.slice(m.index + m[0].length);
+    const before = flat.slice(Math.max(0, m.index - 24), m.index);
+    if (NEG_AFTER.test(after) || NEG_BEFORE.test(before)) continue;
+    if (kind === 'AAY' && /^a\s?a\s?y$/.test(m[0])) {
+      const near = `${before.split(/\s+/).slice(-3).join(' ')} ${after.split(/\s+/).slice(0, 3).join(' ')}`;
+      if (!CARD_WORD.test(near)) continue;
+    }
+    return m;
+  }
+  return null;
+}
 
 /**
  * Parse one utterance.
@@ -349,7 +422,7 @@ export function parseUtterance(text, entitlements, state) {
   const tokens = tokenize(raw);
   const stream = toStream(tokens);
   const commodityIndex = buildCommodityIndex(entitlements);
-  const commodityKeys = [...new Set(commodityIndex.values())];
+  const commodityKeys = [...new Set(commodityIndex.values())].filter((k) => k !== OTHER);
 
   const isWord = (i, set) => stream[i] && stream[i].t === 'word' && set.has(stream[i].w);
   const isUnit = (i) => isWord(i, UNIT_WORDS) || isWord(i, GRAM_WORDS);
@@ -367,8 +440,8 @@ export function parseUtterance(text, entitlements, state) {
   // --- card type ---
   const flat = stream.map((s) => (s.t === 'num' ? s.raw : s.w)).join(' ');
   let cardType = null;
-  const aay = AAY_RE.exec(flat);
-  const phh = PHH_RE.exec(flat);
+  const aay = findCard(flat, AAY_RE, 'AAY');
+  const phh = findCard(flat, PHH_RE, 'PHH');
   if (aay && (!phh || aay.index <= phh.index)) cardType = 'AAY';
   else if (phh) cardType = 'PHH';
 
@@ -380,8 +453,16 @@ export function parseUtterance(text, entitlements, state) {
       const s = stream[j];
       if (s.t === 'num') {
         if (Number.isInteger(s.value) && !isUnit(j + 1)) {
-          shopId = String(s.value);
+          // join digit runs: "12 34", "2 1 4", "12-34"; stop before an amount ("214 10 kilo")
+          let id = /^\d+$/.test(s.raw) ? s.raw : String(s.value);
           consumed.add(j);
+          for (let k = j + 1; k < stream.length && id.length < 8; k++) {
+            const n = stream[k];
+            if (n.t !== 'num' || n.word || !/^\d+$/.test(n.raw) || isUnit(k + 1) || commodityAt(k + 1) || isWord(k + 1, MEMBER_WORDS)) break;
+            id += n.raw;
+            consumed.add(k);
+          }
+          shopId = id;
         }
         break;
       }
@@ -393,9 +474,11 @@ export function parseUtterance(text, entitlements, state) {
   let members = null;
   for (let i = 0; i < stream.length && members === null; i++) {
     const s = stream[i];
-    if (s.t !== 'num' || consumed.has(i) || !Number.isInteger(s.value) || isUnit(i + 1)) continue;
+    if (s.t !== 'num' || consumed.has(i) || !Number.isInteger(s.value) || s.value < 1 || isUnit(i + 1)) continue;
+    // "rice 8 members 4": the 8 belongs to rice, the 4 to members
+    const labelled = commodityAt(i - 1) && isWord(i + 1, MEMBER_WORDS) && stream[i + 2] && stream[i + 2].t === 'num';
     // "5 log", "5 members", "card pe 5 naam", "5 logon ka"
-    if (isWord(i + 1, MEMBER_WORDS) || (isWord(i + 1, toSet(['hi', 'ही'])) && isWord(i + 2, MEMBER_WORDS))) {
+    if (!labelled && (isWord(i + 1, MEMBER_WORDS) || (isWord(i + 1, toSet(['hi', 'ही'])) && isWord(i + 2, MEMBER_WORDS)))) {
       members = s.value;
       consumed.add(i);
       break;
@@ -413,6 +496,7 @@ export function parseUtterance(text, entitlements, state) {
 
   // --- quantities and commodities ---
   const events = []; // {kind:'Q', i, value} | {kind:'C', i, key}
+  const shortGrain = new Set(); // stream indexes of grains named with a shortfall ("2 kilo kam chawal")
   const received = Object.fromEntries(commodityKeys.map((k) => [k, null]));
   for (let i = 0; i < stream.length; i++) {
     const s = stream[i];
@@ -426,20 +510,75 @@ export function parseUtterance(text, entitlements, state) {
       }
       // a quantity needs a unit or an adjacent commodity (directly, or one filler away)
       const nearCommodity = commodityAt(i + 1) || commodityAt(i - 1) || commodityAt(i - 2);
-      if (unit || nearCommodity) events.push({ kind: 'Q', i, value: round2(value), paired: false });
+      // "entitled to 20 kg rice but got 15": a bare number after "got/mila" answers an amount owed
+      const gotWord = [1, 2].some((d) => stream[i - d] && stream[i - d].t === 'word' && RECEIVED_WORDS.has(stream[i - d].w));
+      const afterOwed = gotWord && events.some((e) => e.kind === 'Q' && e.owed);
+      if (!(unit || nearCommodity || afterOwed)) continue;
+      const q = { kind: 'Q', i, value: round2(value), paired: false };
+      const w = (k) => (stream[k] && stream[k].t === 'word' ? stream[k].w : '');
+      const j = unit ? i + 2 : i + 1; // first token after the amount (and its unit)
+      // "not 10" (English) / "pichle mahine 20": not this month's amount
+      if (w(i - 1) === 'not' || [1, 2, 3].some((d) => PAST_MONTH_WORDS.has(w(i - d)))) q.void = true;
+      // "2 kilo kam", "3 kg less rice": a shortfall, ask instead
+      if (SHORT_WORDS.has(w(j)) || (commodityAt(j) && SHORT_WORDS.has(w(j + 1)))) {
+        q.void = true;
+        // its grain stays unanswered so the app asks for the amount received
+        const g = [j, j + 1, j + 2, i - 1].find((k) => k >= 0 && commodityAt(k));
+        if (g !== undefined) shortGrain.add(g);
+      }
+      // "should get 35 kg", "entitled to 20 kg": the amount owed
+      for (let d = 1; d <= 3; d++) {
+        const t = stream[i - d];
+        if (!t || t.t === 'num' || RECEIVED_WORDS.has(t.w)) break;
+        if (OWED_BEFORE.has(t.w)) { q.owed = true; break; }
+      }
+      // "ek kilo bhi nahi", "not even 1 kg", "oru kilo kooda kudukala": zero
+      if ((EVEN_WORDS.has(w(j)) && (NEGATION_WORDS.has(w(j + 1)) || NEGATION_WORDS.has(w(j + 2)))) || (w(i - 1) === 'even' && w(i - 2) === 'not')) {
+        q.value = 0;
+        q.void = false;
+      }
+      events.push(q);
       continue;
     }
     const key = commodityAt(i);
     if (key) {
-      // "gehun nahi mila" / "koi gehun nahi" -> 0
-      let negated = false;
-      for (let d = 1; d <= 2 && stream[i + d]; d++) {
-        if (stream[i + d].t === 'num' || commodityAt(i + d)) break;
-        if (NEGATION_WORDS.has(stream[i + d].w)) negated = true;
+      if (AMBIGUOUS_ALIASES.has(stream[i].w)) {
+        const amount = (k) => stream[k] && (stream[k].t === 'num' || isUnit(k));
+        if (!amount(i - 1) && !amount(i + 1)) continue;
       }
+      // "gehun nahi mila" / "gehun mila hi nahi" -> 0, but not "rice not 10 but 8"
+      let negated = false;
+      for (let d = 1; d <= 3 && stream[i + d]; d++) {
+        if (stream[i + d].t === 'num' || commodityAt(i + d)) break;
+        if (NEGATION_WORDS.has(stream[i + d].w)) {
+          const n = stream[i + d + 1];
+          const numberFollows = n && n.t === 'num' && !commodityAt(i + d + 2) && !commodityAt(i + d + 3);
+          if (!numberFollows) negated = true;
+          break;
+        }
+      }
+      // "no rice", "didn't get any wheat"
+      const prev = (k) => (stream[k] && stream[k].t === 'word' ? stream[k].w : '');
+      if (prev(i - 1) === 'no' || (prev(i - 1) === 'any' && [2, 3, 4].some((d) => ['didn', 'didnt', 'not', 'never', 'nahi'].includes(prev(i - d))))) negated = true;
       events.push({ kind: 'C', i, key, negated });
     }
   }
+
+  // Corrections and contrasts between two amounts: keep the later one.
+  // "gehun 20 nahi 18", "arisi 20 illa 15", "15 kilo hona tha par 10 mila".
+  const qList = events.filter((e) => e.kind === 'Q');
+  for (let a = 0; a + 1 < qList.length; a++) {
+    const qa = qList[a], qb = qList[a + 1];
+    if (qa.void) continue;
+    const between = stream.slice(qa.i + 1, qb.i).filter((t) => t.t === 'word').map((t) => t.w);
+    const grainBetween = events.some((e) => e.kind === 'C' && e.i > qa.i && e.i < qb.i);
+    if (!grainBetween && between.some((x) => CORRECTION_WORDS.has(x) || OWED_WORDS.has(x))) qa.void = true;
+    else if (qa.owed) qa.void = true;
+  }
+  // An amount owed with nothing received after it is not a receipt: ask instead.
+  const lastQ = qList[qList.length - 1];
+  if (lastQ && lastQ.owed) lastQ.void = true;
+  for (let k = events.length - 1; k >= 0; k--) if (events[k].void || (events[k].kind === 'C' && shortGrain.has(events[k].i))) events.splice(k, 1);
 
   const quantityFirst = events.length > 0 && events[0].kind === 'Q';
   const qs = events.filter((e) => e.kind === 'Q');
@@ -456,7 +595,7 @@ export function parseUtterance(text, entitlements, state) {
     const pick = quantityFirst ? before || after : after || before;
     if (pick) {
       pick.paired = true;
-      assign(c.key, pick.value);
+      if (c.key !== OTHER) assign(c.key, pick.value);
     }
   }
 
