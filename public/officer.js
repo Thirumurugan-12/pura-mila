@@ -30,7 +30,9 @@ function label(key) { return t(key); }
 function conf(s) {
   if (!s.confidence) return '';
   const why = [s.enquiryConfirmed ? t('n_calls', { n: s.enquiryConfirmed }) : '', s.hardEvidence ? t('n_hard', { n: s.hardEvidence }) : '', s.days ? t('n_days', { n: s.days }) : ''].filter(Boolean).join(' · ');
-  return `<span class="conf conf-${s.confidence.toLowerCase()}" title="${esc(t('conf_help'))}">${esc(t(`conf_${s.confidence}`))}</span>${why ? `<span class="conf-why">${esc(why)}</span>` : ''}`;
+  const g = s.signs || {};
+  const seen = g.answered ? [g.noScale ? t('n_noscale', { n: g.noScale, of: g.answered }) : '', g.noSlip ? t('n_noslip', { n: g.noSlip, of: g.answered }) : '', g.paid ? t('n_paid', { n: g.paid, of: g.answered }) : ''].filter(Boolean).join(' · ') : '';
+  return `<span class="conf conf-${s.confidence.toLowerCase()}" title="${esc(t('conf_help'))}">${esc(t(`conf_${s.confidence}`))}</span>${why ? `<span class="conf-why">${esc(why)}</span>` : ''}${seen ? `<span class="conf-why conf-seen">${esc(seen)}</span>` : ''}`;
 }
 
 function badge(flag) {

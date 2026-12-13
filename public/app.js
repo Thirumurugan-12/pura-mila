@@ -93,6 +93,9 @@ const S = {
   lastInput: null,
   saved: false,
   savedRef: null,
+  evidence: null,
+  signs: { scaleShown: null, slipGiven: null, paidMoney: null },
+  bg: { card: null, members: 4 },
 };
 function blankFields() { return { cardType: null, members: null, rice: null, wheat: null, shopId: null }; }
 const F = () => S.fields;
@@ -497,6 +500,7 @@ async function runFlow({ initialText = null, mode } = {}) {
   S.saved = false;
   S.savedRef = null;
   S.evidence = null;
+  resetSigns();
   show('talk');
   setStep(1);
   showHeard('');
@@ -764,11 +768,46 @@ function openSlip({ showScreen = true } = {}) {
     `${t('helpline')}: ${helpline}${tollFree ? ` / ${tollFree}` : ''}`, complaintUrl || ''].filter(Boolean).join('\n\n');
   $('#waBtn').href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   $('#saveBtn').disabled = S.saved;
+  renderSigns();
   renderEvidence();
   renderSaved();
   if (showScreen) show('slip');
 }
 const EVIDENCE = ['weighed', 'slip_sms', 'dealer_said', 'counted', 'unsure'];
+// Yes/no things she saw. For paidMoney, "yes" is the warning sign; for the others "no" is.
+const SIGN_KEYS = ['scaleShown', 'slipGiven', 'paidMoney'];
+function renderSigns() {
+  const box = $('#signRows');
+  if (!box) return;
+  box.innerHTML = SIGN_KEYS.map((k) => `<div class="sign-row"><span class="sign-q">${bi(`sg_${k}`)}</span><span class="sign-opts">${
+    [true, false].map((v) => `<button type="button" class="ev-opt sign-opt" data-sign="${k}" data-val="${v}" aria-pressed="${S.signs[k] === v}"${S.saved ? ' disabled' : ''}>${bi(v ? 'sg_yes' : 'sg_no')}</button>`).join('')
+  }</span></div>`).join('');
+}
+const resetSigns = () => { S.signs = { scaleShown: null, slipGiven: null, paidMoney: null }; };
+const signBody = () => Object.fromEntries(SIGN_KEYS.filter((k) => typeof S.signs[k] === 'boolean').map((k) => [k, S.signs[k]]));
+
+// "Before you go": what this card should get, and what to watch for at the shop.
+async function renderBeforeGo() {
+  const { card, members } = S.bg;
+  for (const b of $$('[data-bg-card]')) b.setAttribute('aria-pressed', String(b.dataset.bgCard === card));
+  $('#bgMembersRow').hidden = card !== 'PHH';
+  $('#bgMembers').textContent = String(members);
+  const out = $('#bgResult');
+  if (!card) { out.hidden = true; return; }
+  try {
+    const r = await api('/api/check', { state: S.state, cardType: card, members: card === 'PHH' ? members : null, received: { rice: 0, wheat: 0 }, month: currentMonth() });
+    const e = r.entitled;
+    const parts = [e.rice ? t('bg_rice', { n: e.rice }) : '', e.wheat ? t('bg_wheat', { n: e.wheat }) : ''].filter(Boolean).join(' + ');
+    S.bg.say = obj('bg_say', { n: e.total });
+    out.innerHTML = `<p class="bg-total">${bi('bg_total', { n: e.total })}</p>${parts ? `<p class="bg-parts">${esc(parts)}</p>` : ''}
+      <ul class="bg-tips"><li>${bi('bg_tip_scale', { n: e.total })}</li><li>${bi('bg_tip_slip')}</li><li>${bi('bg_tip_free')}</li></ul>
+      <button type="button" class="btn btn-secondary" id="bgSay">${bi('bg_listen')}</button>`;
+    out.hidden = false;
+  } catch (err) {
+    out.innerHTML = `<p>${esc(err.message)}</p>`;
+    out.hidden = false;
+  }
+}
 function renderEvidence() {
   const box = $('#evOpts');
   if (!box) return;
@@ -787,9 +826,10 @@ async function saveReport() {
   btn.disabled = true;
   try {
     const refId = S.lastCheck?.slip?.refId;
-    const r = await api('/api/reports', { ...S.lastInput, ...(refId ? { refId } : {}), ...(S.evidence ? { evidence: S.evidence } : {}), consent: true });
+    const r = await api('/api/reports', { ...S.lastInput, ...(refId ? { refId } : {}), ...(S.evidence ? { evidence: S.evidence } : {}), ...signBody(), consent: true });
     S.saved = true;
     S.savedRef = r?.refId || refId || '';
+    renderSigns();
     renderEvidence();
     renderSaved();
     say(obj('saved_say'));
@@ -834,6 +874,7 @@ async function runLive() {
   Object.assign(LIVE, { role: null, bubble: null, gotResult: false });
   S.saved = false;
   S.evidence = null;
+  resetSigns();
   show('live');
   try {
     LIVE.session = await startLive({
@@ -962,6 +1003,7 @@ function setState(code, { auto = true } = {}) {
   try { localStorage.setItem('pm.state', code); } catch { /* private mode */ }
   const r = $(`#stateSeg input[value="${code}"]`);
   if (r) r.checked = true;
+  if (S.bg?.card) renderBeforeGo();
   if (auto && !isExplicit()) {
     const want = code === 'TN' ? 'ta' : 'hi';
     if (getLang() !== want) setLang(want, { remember: false });
@@ -1038,6 +1080,7 @@ async function init() {
   });
 
   document.addEventListener('langchange', onLangChange);
+  document.addEventListener('langchange', () => { if (S.bg.card) renderBeforeGo(); renderSigns(); renderEvidence(); });
 
   $('#stateSeg').addEventListener('change', (e) => { if (e.target.name === 'state') setState(e.target.value); });
   $('#homeMic').addEventListener('click', () => {
@@ -1094,6 +1137,16 @@ async function init() {
   $('#toSlipBtn').addEventListener('click', () => { cancelSpeech(); openSlip(); });
   $('#printBtn').addEventListener('click', () => window.print());
   $('#saveBtn').addEventListener('click', saveReport);
+  $('#signRows').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sign]');
+    if (!b || S.saved) return;
+    const v = b.dataset.val === 'true';
+    S.signs[b.dataset.sign] = S.signs[b.dataset.sign] === v ? null : v;
+    renderSigns();
+  });
+  for (const b of $$('[data-bg-card]')) b.addEventListener('click', () => { S.bg.card = b.dataset.bgCard; renderBeforeGo(); });
+  for (const b of $$('[data-bg-step]')) b.addEventListener('click', () => { S.bg.members = Math.min(15, Math.max(1, S.bg.members + Number(b.dataset.bgStep))); renderBeforeGo(); });
+  $('#bgResult').addEventListener('click', (e) => { if (e.target.closest('#bgSay') && S.bg.say) say(S.bg.say); });
   $('#evOpts').addEventListener('click', (e) => {
     const b = e.target.closest('[data-ev]');
     if (!b || S.saved) return;

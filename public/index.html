@@ -150,6 +150,23 @@
             <button type="button" class="pill" data-demo="3"><span lang="ta">தமிழ்</span> · TN 2207</button>
           </div>
 
+          <details class="before-go" id="beforeGo">
+            <summary><span data-i18n="bg_title"></span></summary>
+            <div class="bg-body">
+              <div class="bg-row" role="group" data-i18n-attr="aria-label:bg_card">
+                <button type="button" class="pill" data-bg-card="PHH">PHH</button>
+                <button type="button" class="pill" data-bg-card="AAY">AAY</button>
+              </div>
+              <div class="bg-row" id="bgMembersRow">
+                <span data-i18n="bg_members"></span>
+                <button type="button" class="pill bg-step" data-bg-step="-1" aria-label="−">−</button>
+                <b id="bgMembers" aria-live="polite">4</b>
+                <button type="button" class="pill bg-step" data-bg-step="1" aria-label="+">+</button>
+              </div>
+              <div class="bg-result" id="bgResult" aria-live="polite" hidden></div>
+            </div>
+          </details>
+
           <ul class="trust">
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               <span data-i18n="trust_private"></span></li>
@@ -309,6 +326,10 @@
             <div class="consent" id="consent">
               <h3 data-i18n="help_others"></h3>
               <p data-i18n="help_others_body"></p>
+              <fieldset class="evidence" id="signs">
+                <legend data-i18n="sg_q"></legend>
+                <div id="signRows"></div>
+              </fieldset>
               <fieldset class="evidence" id="evidence">
                 <legend data-i18n="ev_q"></legend>
                 <div class="ev-opts" id="evOpts"></div>

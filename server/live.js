@@ -57,6 +57,8 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
     `The card is from state ${state}. Collect: card type (PHH or AAY / Antyodaya), the number of people on the card (for PHH),`,
     `${grainText}, and the shop number if they know it. Ask for one missing thing at a time.`,
     'Read every number back and wait for a clear yes (haan, aamaam, yes) before calling check_ration.',
+    'If the person has not collected their ration yet, call get_quota and tell them how many kg they should get, then advise:',
+    'ask the dealer to weigh it on the scale and show the number, ask for the slip, and pay nothing (the grain is free).',
     'Never work out an entitlement, shortfall or rupee amount yourself. After check_ration returns, say its "say" text',
   ];
   if (mode === 'app') {
@@ -66,7 +68,9 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
       'in the person\'s language. This is a phone call with no screen: then read the ref_id slowly, character by character,',
       'and say they can quote it on the 1967 helpline. If the status is SHORT, ask whether they want to add an anonymous report',
       '(no name, no phone number) so officials can see which shops give less; only if they clearly say yes, call save_report with consent true.',
-      'Before save_report, ask once how they know the amount: weighed it (at home, a kirana shop or a village scale), the ePoS slip or SMS shows more,',
+      'Before save_report, ask three quick yes/no questions, one at a time: did the dealer put it on the scale and show you the number;',
+      'did you get a slip or SMS; did you have to pay anything. Pass them as scale_shown, slip_given, paid_money; leave out any they skip.',
+      'Then ask once how they know the amount: weighed it (at home, a kirana shop or a village scale), the ePoS slip or SMS shows more,',
       'the dealer said so, they counted, or not sure. Pass it as evidence. If they do not answer, leave it out; never press.',
       'Keep every turn to one or two short sentences: it is a phone line. When you are done, say a short goodbye and then call end_call.',
     );
@@ -164,7 +168,7 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
     const toolLang = RULE_LANGS.includes(lang) ? lang : 'en';
     const st = ent.states[String(state || '').toUpperCase()] ? String(state).toUpperCase() : Object.keys(ent.states)[0];
     const phone = mode !== 'app';
-    const names = phone ? ['check_ration', 'save_report', 'find_shop'] : ['check_ration', 'find_shop'];
+    const names = phone ? ['check_ration', 'get_quota', 'save_report', 'find_shop'] : ['check_ration', 'get_quota', 'find_shop'];
     const toolbox = await openToolbox(svc, names, { source: phone ? mode : undefined });
     const declarations = [...toolbox.declarations, ...(phone ? [END_CALL] : [])];
     if (!ai) {

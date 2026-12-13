@@ -7,7 +7,7 @@ import { createApp } from '../server/index.js';
 import { createStore } from '../server/store.js';
 import { createServices } from '../server/services.js';
 import { seedDemo, buildDemoReports, DEMO_VERSION } from '../server/seed.js';
-import { confidenceFor, boardSummary, summariseShops } from '../server/summary.js';
+import { confidenceFor, boardSummary, summariseShops, signsBad } from '../server/summary.js';
 import { openToolbox, systemInstruction } from '../server/live.js';
 import { ent } from './helpers.js';
 
@@ -66,12 +66,15 @@ test('api: evidence is stored, a bad one is refused, and source cannot be claime
   const post = (b) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
   const body = { state: 'UP', cardType: 'PHH', members: 5, received: { rice: 8, wheat: 12 }, consent: true };
   try {
-    assert.equal((await post({ ...body, evidence: 'weighed', source: 'enquiry' })).status, 201);
+    assert.equal((await post({ ...body, evidence: 'weighed', source: 'enquiry', scaleShown: false, slipGiven: 'no', paidMoney: true })).status, 201);
     assert.equal((await post({ ...body, evidence: 'magic' })).status, 400);
     const saved = store.list().filter((r) => !r.demo);
     assert.equal(saved.length, 1);
     assert.equal(saved[0].evidence, 'weighed');
     assert.equal(saved[0].source, undefined);
+    assert.equal(saved[0].scaleShown, false);
+    assert.equal(saved[0].paidMoney, true);
+    assert.equal(saved[0].slipGiven, undefined, 'only real yes/no answers are kept');
   } finally {
     server.close();
     fs.rmSync(dir, { recursive: true, force: true });
@@ -82,18 +85,39 @@ test('phone bridge: save_report takes evidence and tags the call source', async 
   const dir = tmp();
   const store = createStore(dir);
   const svc = createServices({ ent, store, env: {} });
-  const box = await openToolbox(svc, ['check_ration', 'save_report'], { source: 'enquiry' });
+  const box = await openToolbox(svc, ['check_ration', 'get_quota', 'save_report'], { source: 'enquiry' });
   try {
     const decl = box.declarations.find((d) => d.name === 'save_report');
     assert.ok(decl.parameters.properties.evidence.enum.includes('slip_sms'));
-    const res = await box.call('save_report', { state: 'UP', card_type: 'PHH', members: 5, rice_kg: 8, wheat_kg: 12, consent: true, evidence: 'slip_sms' });
+    const res = await box.call('save_report', { state: 'UP', card_type: 'PHH', members: 5, rice_kg: 8, wheat_kg: 12, consent: true, evidence: 'slip_sms', scale_shown: false, slip_given: true });
     assert.ok(!res.isError);
     const [r] = store.list();
     assert.equal(r.source, 'enquiry');
     assert.equal(r.evidence, 'slip_sms');
-    assert.match(systemInstruction('hi', 'UP', ['rice', 'wheat'], 'phone'), /how they know/);
+    assert.equal(r.scaleShown, false);
+    assert.equal(r.slipGiven, true);
+    assert.ok(box.declarations.some((d) => d.name === 'get_quota'));
+    const box2 = await openToolbox(svc, ['check_ration', 'get_quota']);
+    const q = await box2.call('get_quota', { state: 'UP', card_type: 'PHH', members: 5 });
+    assert.ok(!q.isError);
+    await box2.close();
+    const sys = systemInstruction('hi', 'UP', ['rice', 'wheat'], 'phone');
+    assert.match(sys, /how they know/);
+    assert.match(sys, /scale_shown, slip_given, paid_money/);
+    assert.match(systemInstruction('hi', 'UP'), /not collected their ration yet, call get_quota/);
   } finally {
     await box.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('signs: most families seeing a warning sign raises confidence, and is counted per family', () => {
+  assert.equal(signsBad({ answered: 2, warned: 2 }), false, 'too few answers');
+  assert.equal(signsBad({ answered: 6, warned: 3 }), true);
+  const mk = (i, extra) => ({ state: 'UP', month: '2026-11', shopId: '7', shortTotal: 3, ts: `2026-11-0${i + 1}T05:00:00Z`, ...extra });
+  const reports = Array.from({ length: 6 }, (_, i) => mk(i, i < 4 ? { scaleShown: false, slipGiven: false } : { scaleShown: true }));
+  const [s] = summariseShops(reports, { state: 'UP', month: '2026-11' });
+  assert.deepEqual(s.signs, { answered: 6, warned: 4, noScale: 4, noSlip: 4, paid: 0 });
+  const without = summariseShops(reports.map(({ scaleShown, slipGiven, ...r }) => r), { state: 'UP', month: '2026-11' })[0];
+  assert.equal(without.signs.answered, 0);
 });

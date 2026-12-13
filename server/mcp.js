@@ -160,12 +160,15 @@ export function createMcpServer(svc, { allow = { board: true, save: true }, sour
         ...receipt,
         ref_id: z.string().max(40).optional().describe('The ref_id check_ration returned, so the report matches the slip'),
         consent: z.boolean().describe('True only if the person said yes to sharing'),
+        scale_shown: z.boolean().optional().describe('Did the dealer weigh it on the scale and let them see the number? Leave out if not answered'),
+        slip_given: z.boolean().optional().describe('Did they get an ePoS slip or SMS? Leave out if not answered'),
+        paid_money: z.boolean().optional().describe('Did they have to pay anything? (NFSA grain is free) Leave out if not answered'),
         evidence: z.enum(EVIDENCE).optional().describe('How they know the amount: weighed (home, kirana or village scale), slip_sms (the ePoS slip or SMS shows more than they got), dealer_said, counted, unsure'),
       },
       annotations: { readOnlyHint: false, idempotentHint: false },
     }, async (args) => {
       try {
-        const rec = svc.saveReport({ ...toCheckBody(args), refId: args.ref_id, consent: args.consent === true, evidence: args.evidence }, { source });
+        const rec = svc.saveReport({ ...toCheckBody(args), refId: args.ref_id, consent: args.consent === true, evidence: args.evidence, scaleShown: args.scale_shown, slipGiven: args.slip_given, paidMoney: args.paid_money }, { source });
         return json({ ok: true, ref_id: rec.refId, status: rec.status });
       } catch (err) {
         if (err instanceof ValidationError) return json({ error: err.message, field: err.field }, true);

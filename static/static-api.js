@@ -4,7 +4,7 @@ import { parseUtterance } from './lib/parse.js';
 import { checkReceipt, CARD_TYPES, ValidationError } from './lib/rules.js';
 import { speechFor, buildSlip, moneyText, SPLIT_NOTE, LANGUAGES, currentMonth, isMonth, makeRefId, REF_ID_RE } from './lib/slip.js';
 import { seedDemo } from './lib/seed.js';
-import { boardSummary, EVIDENCE } from './lib/summary.js';
+import { boardSummary, EVIDENCE, SIGNS } from './lib/summary.js';
 
 const KEY = 'pm.static.reports.v2';
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } }
@@ -92,6 +92,7 @@ async function handle(url, method, body) {
       month, state: result.state, shopId, cardType: result.cardType, members: result.members,
       entitledTotal: result.entitled.total, receivedTotal: result.received.total, shortTotal: result.short.total, status: result.status,
       ...(ev ? { evidence: ev } : {}),
+      ...Object.fromEntries(SIGNS.filter((k) => typeof b[k] === 'boolean').map((k) => [k, b[k]])),
     });
     return json(201, { refId: rec.refId, status: rec.status });
   }

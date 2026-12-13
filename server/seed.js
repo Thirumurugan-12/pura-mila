@@ -8,14 +8,15 @@ import { currentMonth, makeRefId } from './slip.js';
 // shopId, state, reports, how many of them short, typical short kg
 export const DEMO_SHOPS = [
   // evidence: how the first short reports know (by index); calls: the last k short reports came from enquiry calls.
-  { state: 'UP', shopId: '214', reports: 8, short: 6, shortKg: [3, 5], evidence: ['weighed', 'slip_sms', 'dealer_said'], calls: 2 },
-  { state: 'UP', shopId: '108', reports: 6, short: 4, shortKg: [2, 4], evidence: ['dealer_said', 'unsure'] },
+  // noScale / noSlip: how many reports (from the first) say the scale was not shown / no slip was given.
+  { state: 'UP', shopId: '214', reports: 8, short: 6, shortKg: [3, 5], evidence: ['weighed', 'slip_sms', 'dealer_said'], calls: 2, noScale: 6, noSlip: 5 },
+  { state: 'UP', shopId: '108', reports: 6, short: 4, shortKg: [2, 4], evidence: ['dealer_said', 'unsure'], noScale: 3, noSlip: 4 },
   { state: 'UP', shopId: '331', reports: 6, short: 2, shortKg: [1, 2] },
   { state: 'UP', shopId: '412', reports: 5, short: 0, shortKg: [0, 0] },
   { state: 'UP', shopId: '519', reports: 5, short: 1, shortKg: [1, 1] },
   { state: 'BR', shopId: '1021', reports: 5, short: 0, shortKg: [0, 0] },
   { state: 'BR', shopId: '1187', reports: 5, short: 1, shortKg: [2, 2] },
-  { state: 'TN', shopId: '2207', reports: 6, short: 4, shortKg: [3, 5], evidence: ['slip_sms', 'counted'] },
+  { state: 'TN', shopId: '2207', reports: 6, short: 4, shortKg: [3, 5], evidence: ['slip_sms', 'counted'], noScale: 2, noSlip: 1 },
   { state: 'TN', shopId: '2315', reports: 5, short: 0, shortKg: [0, 0] },
 ];
 
@@ -82,6 +83,10 @@ export function buildDemoReports(ent, now = new Date(), month = currentMonth(now
         demoV: DEMO_VERSION,
         ...(i < shop.short && shop.evidence?.[i] ? { evidence: shop.evidence[i] } : {}),
         ...(i < shop.short && i >= shop.short - (shop.calls || 0) ? { source: 'enquiry' } : {}),
+        // every demo family answered the yes/no questions; nobody paid
+        scaleShown: !(i < (shop.noScale || 0)),
+        slipGiven: !(i < (shop.noSlip || 0)),
+        paidMoney: false,
       });
     }
   }
@@ -90,7 +95,7 @@ export function buildDemoReports(ent, now = new Date(), month = currentMonth(now
 
 export const DEMO_MONTHS = 3;
 // Bump when demo reports gain fields; older demo reports are then replaced (real reports never are).
-export const DEMO_VERSION = 2;
+export const DEMO_VERSION = 3;
 
 /**
  * Keep demo data in the current month and the DEMO_MONTHS - 1 months before it, so the officer

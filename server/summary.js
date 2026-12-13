@@ -11,12 +11,16 @@ export const MIN_REPORTS_SHOWN = 5;
 // slip or SMS records more than she got) are hard evidence; the rest are her word.
 export const EVIDENCE = ['weighed', 'slip_sms', 'dealer_said', 'counted', 'unsure'];
 export const HARD_EVIDENCE = ['weighed', 'slip_sms'];
+// Things a family can see without weighing: was the scale shown, was a slip or SMS given, did they pay.
+export const SIGNS = ['scaleShown', 'slipGiven', 'paidMoney'];
+// A shop where most families who answered saw a warning sign (scale hidden, no slip, money taken).
+export function signsBad(g) { return g.answered >= 3 && g.warned / g.answered >= 0.5; }
 
 /**
  * How much an officer should trust a flag. It never changes the flag itself, only says how strongly
  * the reports back it. null for OK shops.
  * Points: >=8 reports; >=3 distinct days; >=2 hard-evidence short reports; enquiry calls confirming
- * (1 => +1, >=2 => +2); consistent shortfalls. 0-1 LOW, 2-3 MEDIUM, 4+ HIGH.
+ * (1 => +1, >=2 => +2); consistent shortfalls; most families saw a warning sign. 0-1 LOW, 2-3 MEDIUM, 4+ HIGH.
  * Caps: all on one day => LOW at most (a burst could be coordinated); no hard evidence and no
  * confirming call => MEDIUM at most.
  */
@@ -29,6 +33,7 @@ export function confidenceFor(s) {
   if (s.enquiryConfirmed >= 2) pts += 2;
   else if (s.enquiryConfirmed >= 1) pts++;
   if (s.consistent) pts++;
+  if (s.signs && signsBad(s.signs)) pts++;
   let level = pts >= 4 ? 'HIGH' : pts >= 2 ? 'MEDIUM' : 'LOW';
   if (s.days < 2) level = 'LOW';
   if (!s.hardEvidence && !s.enquiryConfirmed && level === 'HIGH') level = 'MEDIUM';
@@ -49,11 +54,18 @@ export function summariseShops(reports, { state, month }) {
     if (state && r.state !== state) continue;
     if (month && r.month !== month) continue;
     const id = r.shopId || 'unknown';
-    if (!byShop.has(id)) byShop.set(id, { shopId: id, state: r.state, reports: 0, shortReports: 0, totalShortKg: 0, demo: false, hard: 0, enqShort: 0, enq: 0, days: new Set(), minS: Infinity, maxS: 0 });
+    if (!byShop.has(id)) byShop.set(id, { shopId: id, state: r.state, reports: 0, shortReports: 0, totalShortKg: 0, demo: false, hard: 0, enqShort: 0, enq: 0, days: new Set(), minS: Infinity, maxS: 0, sg: { answered: 0, warned: 0, noScale: 0, noSlip: 0, paid: 0 } });
     const s = byShop.get(id);
     s.reports++;
     if (typeof r.ts === 'string') s.days.add(r.ts.slice(0, 10));
     if (r.source === 'enquiry') s.enq++;
+    if (SIGNS.some((k) => typeof r[k] === 'boolean')) {
+      s.sg.answered++;
+      if (r.scaleShown === false) s.sg.noScale++;
+      if (r.slipGiven === false) s.sg.noSlip++;
+      if (r.paidMoney === true) s.sg.paid++;
+      if (r.scaleShown === false || r.slipGiven === false || r.paidMoney === true) s.sg.warned++;
+    }
     if ((r.shortTotal || 0) >= TOLERANCE_KG) {
       s.shortReports++;
       s.totalShortKg += r.shortTotal;
@@ -80,6 +92,7 @@ export function summariseShops(reports, { state, month }) {
     enquiryCalls: s.enq,
     enquiryConfirmed: s.enqShort,
     days: s.days.size,
+    signs: s.sg,
     };
     out.confidence = confidenceFor({ ...out, consistent: s.shortReports >= 3 && s.maxS - s.minS <= avg });
     return out;

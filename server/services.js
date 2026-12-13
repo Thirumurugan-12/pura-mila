@@ -3,7 +3,7 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { checkReceipt, computeEntitlement, ValidationError } from './rules.js';
 import { speechFor, buildSlip, moneyText, SPLIT_NOTE, currentMonth, isMonth, makeRefId, REF_ID_RE } from './slip.js';
-import { boardSummary, EVIDENCE } from './summary.js';
+import { boardSummary, EVIDENCE, SIGNS } from './summary.js';
 import { createShopIndex } from './shops.js';
 
 export function createServices({ ent, store, env = process.env, shopIndex = createShopIndex() }) {
@@ -68,6 +68,8 @@ export function createServices({ ent, store, env = process.env, shopIndex = crea
   function saveReport(body, { source } = {}) {
     if (!body || body.consent !== true) throw new ValidationError('consent must be true to save a report', 'consent');
     const evidence = readEvidence(body.evidence);
+    // yes/no things she saw; anything but a real boolean is treated as not answered
+    const signs = Object.fromEntries(SIGNS.filter((k) => typeof body[k] === 'boolean').map((k) => [k, body[k]]));
     const refId = typeof body.refId === 'string' && REF_ID_RE.test(body.refId) ? body.refId : undefined;
     const { result, month, shopId } = runCheck(body, refId);
     return store.add({
@@ -84,6 +86,7 @@ export function createServices({ ent, store, env = process.env, shopIndex = crea
       shortTotal: result.short.total,
       status: result.status,
       ...(evidence ? { evidence } : {}),
+      ...signs,
       ...(source === 'phone' || source === 'enquiry' ? { source } : {}),
     });
   }
