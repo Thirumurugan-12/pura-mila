@@ -795,7 +795,7 @@ async function runLive() {
   show('live');
   try {
     LIVE.session = await startLive({
-      lang: getLang(),
+      lang: ($('#liveLang') && !$('#liveLang').hidden && $('#liveLang').value) || getLang(),
       state: S.state,
       onStatus: liveStatus,
       onHeard: (x) => liveLine('you', x),
@@ -967,7 +967,18 @@ async function init() {
       if (!S.states.some((s) => s.code === S.state)) S.state = S.states[0].code;
       renderStates();
     }
-    if (cfg && cfg.live && liveSupported()) $('#liveBtn').hidden = false;
+    if (cfg && cfg.live && liveSupported()) {
+      $('#liveBtn').hidden = false;
+      // Talk live speaks many more languages than the screens do: let the person pick theirs.
+      const langs = Array.isArray(cfg.liveLanguages) ? cfg.liveLanguages : [];
+      if (langs.length > 3) {
+        const sel = $('#liveLang');
+        sel.innerHTML = langs.map((l) => `<option value="${esc(l.code)}">${esc(l.native)}${l.native !== l.name ? ` · ${esc(l.name)}` : ''}</option>`).join('');
+        sel.value = getLang();
+        document.addEventListener('langchange', () => { sel.value = getLang(); });
+        sel.hidden = false;
+      }
+    }
     if (cfg && cfg.phone && cfg.phone.number) {
       const line = $('#phoneLine');
       const show = () => { line.innerHTML = bi('phone_line', { n: cfg.phone.number }); };

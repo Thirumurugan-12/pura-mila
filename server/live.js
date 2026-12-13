@@ -10,6 +10,7 @@ import { WebSocketServer } from 'ws';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createMcpServer, handleCheckRation } from './mcp.js';
+import { LIVE_LANGS, RULE_LANGS, isLiveLang } from './languages.js';
 
 export { handleCheckRation };
 
@@ -17,8 +18,7 @@ export { handleCheckRation };
 export const DEFAULT_LIVE_MODEL = 'gemini-3.8-live';
 export const MAX_SESSION_MS = 5 * 60 * 1000;
 const MAX_AUDIO_FRAME = 64 * 1024;
-const LANG_NAMES = { hi: 'Hindi', en: 'English', ta: 'Tamil' };
-export const LANG_CODES = { hi: 'hi-IN', en: 'en-IN', ta: 'ta-IN' };
+export const LANG_CODES = Object.fromEntries(Object.entries(LIVE_LANGS).map(([k, v]) => [k, v.bcp]));
 
 /** Reads the live-mode settings from the environment. */
 export function liveSettings(env = process.env) {
@@ -44,14 +44,16 @@ export function stateGrains(ent, state) {
 /**
  * mode: 'app' (browser, a screen shows the slip), 'phone' (they called us), 'enquiry' (we called them).
  */
-export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode = 'app') {
-  const l = LANG_NAMES[lang] || 'Hindi';
+export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode = 'app', extra = {}) {
+  const l = LIVE_LANGS[lang]?.name || 'Hindi';
   const grainText = grains.length === 1
     ? `kilograms of ${grains[0]} received this month (this state gives only ${grains[0]}; do not ask about other grains)`
     : `kilograms of ${grains.join(' and of ')} received this month`;
   const lines = [
     'You are Pura Mila?, a patient voice helper for Indian ration (PDS) card holders who have just left the fair price shop.',
     `RESPOND IN ${l.toUpperCase()}. Speak ${l}, in short simple sentences. People may mix languages (Hinglish, Tanglish); understand that and reply in ${l}.`,
+    ...(extra.anyLanguage ? ['If the person speaks a different Indian language, switch to that language and stay in it.'] : []),
+    ...(RULE_LANGS.includes(lang) && !extra.anyLanguage ? [] : ['check_ration\'s "say" text may be in English or Hindi: say the same facts in the person\'s language, keeping every number exactly as given.']),
     `The card is from state ${state}. Collect: card type (PHH or AAY / Antyodaya), the number of people on the card (for PHH),`,
     `${grainText}, and the shop number if they know it. Ask for one missing thing at a time.`,
     'Read every number back and wait for a clear yes (haan, aamaam, yes) before calling check_ration.',
@@ -67,6 +69,7 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
       'Keep every turn to one or two short sentences: it is a phone line. When you are done, say a short goodbye and then call end_call.',
     );
     if (mode === 'enquiry') {
+      if (extra.shopId) lines.push(`Our list says their ration shop number is ${extra.shopId}${extra.district ? `, in ${extra.district} district` : ''}: confirm it with them instead of asking for it.`);
       lines.push(
         'You are calling this person on behalf of a ration social-audit team; they did not call you. Speak first: greet them, say in one',
         'sentence who you are and why you are calling (to check whether they got their full ration this month), and ask if they have a minute.',
@@ -78,6 +81,7 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
   }
   lines.push(
     'If a tool returns an error, ask again only for the field it names. Do not ask for names, phone, Aadhaar or OTP.',
+    `Your first sentence must be in ${l}.`,
     'Stay on this topic; politely decline anything else.',
   );
   return lines.join(' ');
@@ -151,7 +155,9 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
   let ai = null;
   let active = 0;
 
-  async function open({ lang = 'hi', state, mode = 'app', onAudio = () => {}, onEvent = () => {} }) {
+  async function open({ lang = 'hi', state, mode = 'app', anyLanguage = false, shopId = null, district = null, onAudio = () => {}, onEvent = () => {} }) {
+    if (!isLiveLang(lang)) lang = 'hi';
+    const toolLang = RULE_LANGS.includes(lang) ? lang : 'en';
     const st = ent.states[String(state || '').toUpperCase()] ? String(state).toUpperCase() : Object.keys(ent.states)[0];
     const phone = mode !== 'app';
     const names = phone ? ['check_ration', 'save_report'] : ['check_ration'];
@@ -186,7 +192,7 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
           continue;
         }
         try {
-          const args = { ...(fc.args || {}), language: lang };
+          const args = { ...(fc.args || {}), language: toolLang };
           if (fc.name === 'save_report' && lastRefId) args.ref_id = lastRefId;
           const res = await toolbox.call(fc.name, args);
           const sc = res.structuredContent || {};
@@ -207,10 +213,10 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
         model: cfg.model,
         config: {
           responseModalities: ['AUDIO'],
-          systemInstruction: systemInstruction(lang, st, stateGrains(ent, st), mode),
+          systemInstruction: systemInstruction(lang, st, stateGrains(ent, st), mode, { anyLanguage, shopId, district }),
           tools: [{ functionDeclarations: declarations }],
           speechConfig: { languageCode: LANG_CODES[lang] || 'hi-IN' },
-          inputAudioTranscription: { languageCodes: ['hi-IN', 'ta-IN', 'en-IN'] },
+          inputAudioTranscription: { languageCodes: [...new Set([LANG_CODES[lang], 'hi-IN', 'en-IN'])] },
           outputAudioTranscription: {},
           contextWindowCompression: { slidingWindow: {} },
           labels: { app: 'pura-mila', channel: phone ? 'phone' : 'web' },
@@ -280,7 +286,7 @@ export function attachLive(server, { core, log = console }) {
   });
 
   wss.on('connection', async (ws, url) => {
-    const lang = ['hi', 'en', 'ta'].includes(url.searchParams.get('lang')) ? url.searchParams.get('lang') : 'hi';
+    const lang = isLiveLang(url.searchParams.get('lang')) ? url.searchParams.get('lang') : 'hi';
     const send = (obj) => { if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(obj)); };
     let live = null;
     let done = false;

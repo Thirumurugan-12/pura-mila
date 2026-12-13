@@ -609,3 +609,22 @@ th[aria-sort="ascending"] .sort-btn svg { transform: rotate(180deg); }
 .live-log li.you { justify-self: end; background: var(--turmeric-soft); border-color: var(--turmeric-line); }
 .live-log li b { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 2px; }
 .live-note { font-size: 15px; color: var(--ink-2); margin: 0 0 14px; }
+.live-lang { min-height: 56px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 17px; }
+.live-lang[hidden] { display: none; }
+/* ---------- admin: enquiry calls ---------- */
+.admin .off-title .en { display: block; font-size: .55em; font-weight: 600; opacity: .85; }
+.admin .call-title .en { font-size: .75em; font-weight: 500; color: var(--ink-2); }
+.admin textarea { width: 100%; min-height: 84px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 15px/1.4 ui-monospace, Menlo, monospace; resize: vertical; }
+.admin input[type=file] { font: inherit; padding: 8px 0; }
+.btn-inline { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0; }
+@media (max-width: 760px) { .admin-controls { grid-template-columns: 1fr 1fr; } }
+.calls th, .calls td { padding: 10px 12px; text-align: left; vertical-align: middle; }
+.calls .badge { font-size: 13px; padding: 2px 8px; }
+.calls select { min-height: 40px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; padding: 0 8px; }
+.calls input[type=checkbox] { width: 20px; height: 20px; }
+.call-status { font-weight: 700; white-space: nowrap; }
+.st-completed { color: var(--green-ink); }
+.st-failed, .st-error, .st-busy, .st-no-answer, .st-canceled { color: var(--red); }
+.st-in-progress, .st-ringing, .st-initiated, .st-queued { color: var(--amber-ink); }
+.foot-links { display: flex; flex-wrap: wrap; gap: 18px; }

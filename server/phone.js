@@ -15,8 +15,13 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { WebSocketServer } from 'ws';
 import { ValidationError } from './rules.js';
 import { MAX_SESSION_MS } from './live.js';
+import { isLiveLang, LIVE_LANGS } from './languages.js';
 
 const E164 = /^\+[1-9]\d{7,14}$/;
+const CALL_SID = /^CA[0-9a-f]{32}$/;
+// Shop and district go into the model's instructions on enquiry calls: keep them to plain words.
+const cleanShop = (v) => { const x = String(v || '').trim().toUpperCase(); return /^[A-Z0-9-]{1,20}$/.test(x) ? x : null; };
+const cleanDistrict = (v) => { const x = String(v || '').trim().replace(/\s+/g, ' '); return /^[\p{L}\p{M} .'-]{2,40}$/u.test(x) ? x : null; };
 
 export function phoneSettings(env = process.env, liveOn = false) {
   const sid = (env.TWILIO_ACCOUNT_SID || '').trim();
@@ -143,7 +148,7 @@ export function menuTwiml(cfg, ent, action) {
   const ta = items.filter((m) => m.ta).map((m) => m.ta).join(' ');
   const gather =
     `<Gather input="dtmf" numDigits="1" timeout="8" action="${xml(action)}" method="POST">` +
-    `<Say language="hi-IN" voice="${xml(cfg.voiceHi)}">${xml(`पूरा मिला में आपका स्वागत है। अपना राशन जाँचने के लिए राज्य चुनिए। ${hi}`)}</Say>` +
+    `<Say language="hi-IN" voice="${xml(cfg.voiceHi)}">${xml(`पूरा मिला में आपका स्वागत है। आप किसी भी भाषा में बात कर सकते हैं। अपना राशन जाँचने के लिए राज्य चुनिए। ${hi}`)}</Say>` +
     (ta ? `<Say language="ta-IN" voice="${xml(cfg.voiceTa)}">${xml(ta)}</Say>` : '') +
     '</Gather>';
   return twiml(gather + `<Redirect method="POST">${xml(action.replace('/language', '/voice'))}</Redirect>`);
@@ -174,15 +179,15 @@ export function mountPhone(app, { svc, core, env = process.env, log = console, f
     next();
   };
 
-  const streamFor = (lang, state, mode) =>
-    streamTwiml(`${cfg.publicBase.replace(/^https/, 'wss')}/twilio/stream`, makeStreamTicket(cfg.token, { lang, state, mode }));
+  const streamFor = (lang, state, mode, more = {}) =>
+    streamTwiml(`${cfg.publicBase.replace(/^https/, 'wss')}/twilio/stream`, makeStreamTicket(cfg.token, { lang, state, mode, ...more }));
 
   // Inbound call (and the outbound call's answer URL, with mode=enquiry&lang&state).
   app.post('/twilio/voice', form, verified, (req, res) => {
     res.type('text/xml');
     const q = req.query;
-    if (q.mode === 'enquiry' && ['hi', 'en', 'ta'].includes(q.lang) && ent.states[q.state]) {
-      return res.send(streamFor(q.lang, q.state, 'enquiry'));
+    if (q.mode === 'enquiry' && isLiveLang(q.lang) && ent.states[q.state]) {
+      return res.send(streamFor(q.lang, q.state, 'enquiry', { shopId: cleanShop(q.shop), district: cleanDistrict(q.district) }));
     }
     if (core.active >= core.cfg.maxSessions) {
       return res.send(twiml(`<Say language="hi-IN" voice="${xml(cfg.voiceHi)}">अभी सभी लाइनें व्यस्त हैं। कृपया थोड़ी देर बाद फिर कॉल करें।</Say><Hangup/>`));
@@ -203,18 +208,23 @@ export function mountPhone(app, { svc, core, env = process.env, log = console, f
     try {
       if (!svc.officerKey) return res.status(403).json({ error: 'Set OFFICER_KEY on the server to place calls', field: 'officer_key' });
       if (!svc.keyOk(req.get('x-officer-key'))) return res.status(401).json({ error: 'Officer key required to place calls', field: 'officer_key' });
-      const { to, lang, state, consent } = req.body || {};
+      const { to, lang, state, consent, shopId, district } = req.body || {};
       if (consent !== true) throw new ValidationError('Confirm the family agreed to be called', 'consent');
       const num = String(to || '').replace(/[\s-]/g, '');
       if (!E164.test(num)) throw new ValidationError('Phone number must be in +91XXXXXXXXXX form', 'to');
-      if (!['hi', 'en', 'ta'].includes(lang)) throw new ValidationError('lang must be hi, en or ta', 'lang');
+      if (!isLiveLang(lang)) throw new ValidationError('Unknown language', 'lang');
+      const shop = shopId ? cleanShop(shopId) : null;
+      if (shopId && !shop) throw new ValidationError('Shop number must be letters/digits (max 20)', 'shopId');
+      const dist = district ? cleanDistrict(district) : null;
+      if (district && !dist) throw new ValidationError('District must be a plain name', 'district');
       const st = String(state || '').toUpperCase();
       if (!ent.states[st]) throw new ValidationError(`Unknown state "${state}"`, 'state');
       const hourAgo = Date.now() - 3_600_000;
       while (placed.length && placed[0] < hourAgo) placed.shift();
       if (placed.length >= cfg.callsPerHour) return res.status(429).json({ error: 'Call limit reached for this hour', field: 'to' });
 
-      const answerUrl = `${cfg.publicBase}/twilio/voice?mode=enquiry&lang=${lang}&state=${st}`;
+      const extra = new URLSearchParams({ ...(shop ? { shop } : {}), ...(dist ? { district: dist } : {}) }).toString();
+      const answerUrl = `${cfg.publicBase}/twilio/voice?mode=enquiry&lang=${lang}&state=${st}${extra ? `&${extra}` : ''}`;
       const r = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(cfg.sid)}/Calls.json`, {
         method: 'POST',
         headers: {
@@ -229,8 +239,26 @@ export function mountPhone(app, { svc, core, env = process.env, log = console, f
         return res.status(502).json({ error: out.message || 'Twilio refused the call', field: 'to' });
       }
       placed.push(Date.now());
+      res.set('x-calls-left-this-hour', String(cfg.callsPerHour - placed.length));
       log.log(`[phone] enquiry call placed (${lang}, ${st}) to …${num.slice(-2)}`);
       res.status(201).json({ sid: out.sid, status: out.status });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Status of a call we placed (for the admin dashboard). Officials only; reads Twilio, stores nothing.
+  app.get('/api/calls/:sid', async (req, res, next) => {
+    try {
+      if (!svc.officerKey || !svc.keyOk(req.get('x-officer-key'))) return res.status(401).json({ error: 'Officer key required', field: 'officer_key' });
+      if (!CALL_SID.test(req.params.sid)) return res.status(400).json({ error: 'Bad call id', field: 'sid' });
+      const r = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(cfg.sid)}/Calls/${req.params.sid}.json`, {
+        headers: { authorization: `Basic ${Buffer.from(`${cfg.sid}:${cfg.token}`).toString('base64')}` },
+      });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) return res.status(502).json({ error: out.message || 'Twilio did not answer', field: 'sid' });
+      res.set('Cache-Control', 'no-store');
+      res.json({ sid: out.sid, status: out.status, duration: out.duration != null ? Number(out.duration) : null });
     } catch (err) {
       next(err);
     }
@@ -289,6 +317,9 @@ export function attachPhoneStream(server, { core, cfg, log = console }) {
             lang: ticket.lang,
             state: ticket.state,
             mode: ticket.mode === 'enquiry' ? 'enquiry' : 'phone',
+            anyLanguage: true,
+            shopId: ticket.shopId || null,
+            district: ticket.district || null,
             onAudio: play,
             onEvent: (ev) => {
               if (ev.type === 'interrupted') send({ event: 'clear', streamSid });
@@ -306,9 +337,10 @@ export function attachPhoneStream(server, { core, cfg, log = console }) {
         }
         if (done) { live.close(); return; }
         log.log(`[phone] ${ticket.mode} call connected (${ticket.lang}, ${ticket.state}), call …${String(m.start.callSid || '').slice(-4)}`);
+        const speakIn = LIVE_LANGS[ticket.lang]?.name || 'Hindi';
         live.sendText(ticket.mode === 'enquiry'
-          ? 'The outbound call has just been answered. Speak first now, as instructed.'
-          : 'The caller is on the line now. Speak first now, as instructed.');
+          ? `The outbound call has just been answered. Speak first now, in ${speakIn}, as instructed.`
+          : `The caller is on the line now. Speak first now, in ${speakIn}, as instructed.`);
       } else if (m.event === 'media' && live && m.media?.payload) {
         inBuf.push(Buffer.from(m.media.payload, 'base64'));
         if (inBuf.length >= 2) { // 40 ms

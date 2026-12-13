@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseUtterance } from './parse.js';
 import { CARD_TYPES, ValidationError } from './rules.js';
 import { LANGUAGES, currentMonth } from './slip.js';
+import { LIVE_LANGS } from './languages.js';
 import { createStore } from './store.js';
 import { seedDemo } from './seed.js';
 import { createServices } from './services.js';
@@ -101,6 +102,7 @@ export function createApp({ entitlements, store, env = process.env, fetchImpl, l
       commodities: ent.commodities,
       cardTypes: CARD_TYPES,
       languages: LANGUAGES,
+      liveLanguages: core ? Object.entries(LIVE_LANGS).map(([code, l]) => ({ code, name: l.name, native: l.native })) : [],
       valueRsPerKg: ent.valueRsPerKg ?? null,
       currentMonth: currentMonth(),
       live: Boolean(core),

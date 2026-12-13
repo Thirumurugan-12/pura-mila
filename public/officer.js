@@ -141,6 +141,10 @@ async function init() {
     const cfg = await (await fetch('/api/config')).json();
     if (Array.isArray(cfg.states) && cfg.states.length) S.states = cfg.states;
     S.canCall = Boolean(cfg.phone && cfg.phone.calls);
+    $('#adminLink').hidden = !S.canCall;
+    if (S.canCall && Array.isArray(cfg.liveLanguages) && cfg.liveLanguages.length) {
+      $('#callLang').innerHTML = cfg.liveLanguages.map((l) => `<option value="${esc(l.code)}">${esc(l.native)}${l.native !== l.name ? ` · ${esc(l.name)}` : ''}</option>`).join('');
+    }
   } catch { /* fallback */ }
   let saved = null;
   try { saved = localStorage.getItem('pm.state'); } catch { /* noop */ }

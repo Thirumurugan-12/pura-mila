@@ -76,6 +76,16 @@ test('live: phone instructions speak first, read the reference and ask before sa
   assert.match(outbound, /Never pressure anyone/);
 });
 
+test('live: other languages speak the rules\' facts in their own language; enquiry confirms the listed shop', () => {
+  const te = systemInstruction('te', 'UP', ['rice', 'wheat'], 'app');
+  assert.match(te, /RESPOND IN TELUGU/);
+  assert.match(te, /keeping every number exactly as given/);
+  assert.doesNotMatch(systemInstruction('hi', 'UP'), /keeping every number exactly/);
+  const enq = systemInstruction('bn', 'BR', ['rice', 'wheat'], 'enquiry', { anyLanguage: true, shopId: '331', district: 'Patna' });
+  assert.match(enq, /switch to that language/);
+  assert.match(enq, /shop number is 331, in Patna district/);
+});
+
 test('live: JSON Schema from MCP becomes a Gemini schema', () => {
   const g = jsonSchemaToGemini({ type: 'object', properties: { a: { type: 'string', enum: ['X'] }, n: { type: ['number', 'null'] } }, required: ['a'], additionalProperties: false });
   assert.deepEqual(g, { type: 'OBJECT', properties: { a: { type: 'STRING', enum: ['X'] }, n: { type: 'NUMBER' } }, required: ['a'] });
