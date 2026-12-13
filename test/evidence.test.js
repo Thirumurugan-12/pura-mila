@@ -128,3 +128,13 @@ test('weighed: measured reports are summarised apart for officers', () => {
   const [s] = summariseShops([mk(0, 4, 'weighed'), mk(1, 5, 'weighed'), mk(2, 0, 'weighed'), mk(3, 3), mk(4, 2, 'dealer_said')], { state: 'UP', month: '2026-11' });
   assert.deepEqual(s.weighed, { reports: 3, shortReports: 2, avgShortKg: 3 });
 });
+
+test('calls: known card and billed kilos mean Gemini never asks the card or what they bought', () => {
+  const sys = systemInstruction('hi', 'UP', ['rice', 'wheat'], 'enquiry', { cardType: 'PHH', members: 5, billedRice: 10, billedWheat: 15 });
+  assert.match(sys, /priority household \(PHH\) with 5 people\. Never ask the card type or the number of people/);
+  assert.match(sys, /ePoS bill records 10 kg rice and 15 kg wheat/);
+  assert.match(sys, /Do not ask what they bought/);
+  const app = systemInstruction('hi', 'UP', ['rice', 'wheat'], 'app', { cardType: 'AAY' });
+  assert.match(app, /Antyodaya \(AAY\)\. Never ask the card type/);
+  assert.match(systemInstruction('hi', 'UP'), /regular/);
+});

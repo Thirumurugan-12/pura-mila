@@ -65,6 +65,26 @@
               <label for="callLang" data-i18n="call_lang"></label>
               <select id="callLang"><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="en">English</option></select>
             </div>
+            <div class="field">
+              <label for="callShop" data-i18n-one="call_shop"></label>
+              <input id="callShop" type="text" maxlength="20" autocomplete="off" placeholder="2207" required>
+            </div>
+            <div class="field">
+              <label for="callCard" data-i18n-one="call_card"></label>
+              <select id="callCard"><option value="PHH">PHH</option><option value="AAY">AAY (Antyodaya)</option></select>
+            </div>
+            <div class="field">
+              <label for="callBRice" data-i18n-one="call_brice"></label>
+              <input id="callBRice" type="number" min="0" max="200" step="0.5" inputmode="decimal" placeholder="kg">
+            </div>
+            <div class="field">
+              <label for="callBWheat" data-i18n-one="call_bwheat"></label>
+              <input id="callBWheat" type="number" min="0" max="200" step="0.5" inputmode="decimal" placeholder="kg">
+            </div>
+            <div class="field" id="callMembersField">
+              <label for="callMembers" data-i18n-one="call_members"></label>
+              <select id="callMembers"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+            </div>
           </div>
           <label class="call-consent"><input id="callConsent" type="checkbox" required> <span data-i18n="call_consent"></span></label>
           <button class="btn btn-green" type="submit" data-i18n="call_btn"></button>

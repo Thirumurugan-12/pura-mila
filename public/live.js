@@ -46,14 +46,14 @@ export const liveSupported = () =>
  * Starts a live session. Callbacks: onStatus(state) with 'connecting'|'listening'|'speaking'|'ended'|'error',
  * onHeard(text), onSaid(text), onResult({check, input}). Returns { stop }.
  */
-export async function startLive({ lang, state, onStatus, onHeard, onSaid, onResult, onSigns = () => {}, onSaved = () => {} }) {
+export async function startLive({ lang, state, cardType = null, members = null, onStatus, onHeard, onSaid, onResult, onSigns = () => {}, onSaved = () => {} }) {
   onStatus('connecting');
   const mic = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   });
   const inCtx = new AudioContext();
   const outCtx = new AudioContext({ sampleRate: OUT_RATE });
-  const url = new URL(`/api/live?lang=${encodeURIComponent(lang)}&state=${encodeURIComponent(state)}`, location.href);
+  const url = new URL(`/api/live?lang=${encodeURIComponent(lang)}&state=${encodeURIComponent(state)}${cardType ? `&card=${encodeURIComponent(cardType)}` : ''}${cardType === 'PHH' && members ? `&members=${encodeURIComponent(members)}` : ''}`, location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
   const ws = new WebSocket(url);
   ws.binaryType = 'arraybuffer';

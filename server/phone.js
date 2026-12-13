@@ -21,6 +21,9 @@ const E164 = /^\+[1-9]\d{7,14}$/;
 const CALL_SID = /^CA[0-9a-f]{32}$/;
 // Shop and district go into the model's instructions on enquiry calls: keep them to plain words.
 const cleanShop = (v) => { const x = String(v || '').trim().toUpperCase(); return /^[A-Z0-9-]{1,20}$/.test(x) ? x : null; };
+const cleanCard = (v) => { const x = String(v || '').trim().toUpperCase(); return x === 'PHH' || x === 'AAY' ? x : null; };
+const cleanMembers = (v) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 20 ? n : null; };
+const cleanKg = (v) => { if (v === undefined || v === null || v === '') return null; const n = Number(v); return Number.isFinite(n) && n >= 0 && n <= 200 ? Math.round(n * 100) / 100 : null; };
 const cleanDistrict = (v) => { const x = String(v || '').trim().replace(/\s+/g, ' '); return /^[\p{L}\p{M} .'-]{2,40}$/u.test(x) ? x : null; };
 
 export function phoneSettings(env = process.env, liveOn = false) {
@@ -187,7 +190,7 @@ export function mountPhone(app, { svc, core, env = process.env, log = console, f
     res.type('text/xml');
     const q = req.query;
     if (q.mode === 'enquiry' && isLiveLang(q.lang) && ent.states[q.state]) {
-      return res.send(streamFor(q.lang, q.state, 'enquiry', { shopId: cleanShop(q.shop), district: cleanDistrict(q.district) }));
+      return res.send(streamFor(q.lang, q.state, 'enquiry', { shopId: cleanShop(q.shop), district: cleanDistrict(q.district), cardType: cleanCard(q.card), members: cleanMembers(q.members), billedRice: cleanKg(q.brice), billedWheat: cleanKg(q.bwheat) }));
     }
     if (core.active >= core.cfg.maxSessions) {
       return res.send(twiml(`<Say language="hi-IN" voice="${xml(cfg.voiceHi)}">अभी सभी लाइनें व्यस्त हैं। कृपया थोड़ी देर बाद फिर कॉल करें।</Say><Hangup/>`));
@@ -208,7 +211,7 @@ export function mountPhone(app, { svc, core, env = process.env, log = console, f
     try {
       if (!svc.officerKey) return res.status(403).json({ error: 'Set OFFICER_KEY on the server to place calls', field: 'officer_key' });
       if (!svc.keyOk(req.get('x-officer-key'))) return res.status(401).json({ error: 'Officer key required to place calls', field: 'officer_key' });
-      const { to, lang, state, consent, shopId, district } = req.body || {};
+      const { to, lang, state, consent, shopId, district, cardType, members, billedRice, billedWheat } = req.body || {};
       if (consent !== true) throw new ValidationError('Confirm the family agreed to be called', 'consent');
       const num = String(to || '').replace(/[\s-]/g, '');
       if (!E164.test(num)) throw new ValidationError('Phone number must be in +91XXXXXXXXXX form', 'to');
@@ -217,13 +220,19 @@ export function mountPhone(app, { svc, core, env = process.env, log = console, f
       if (shopId && !shop) throw new ValidationError('Shop number must be letters/digits (max 20)', 'shopId');
       const dist = district ? cleanDistrict(district) : null;
       if (district && !dist) throw new ValidationError('District must be a plain name', 'district');
+      const card = cardType ? cleanCard(cardType) : null;
+      if (cardType && !card) throw new ValidationError('Card type must be PHH or AAY', 'cardType');
+      const mem = members ? cleanMembers(members) : null;
+      if (members && !mem) throw new ValidationError('People on the card must be 1-20', 'members');
+      const bRice = cleanKg(billedRice), bWheat = cleanKg(billedWheat);
+      if ((billedRice != null && billedRice !== '' && bRice === null) || (billedWheat != null && billedWheat !== '' && bWheat === null)) throw new ValidationError('Billed kg must be 0-200', 'billed');
       const st = String(state || '').toUpperCase();
       if (!ent.states[st]) throw new ValidationError(`Unknown state "${state}"`, 'state');
       const hourAgo = Date.now() - 3_600_000;
       while (placed.length && placed[0] < hourAgo) placed.shift();
       if (placed.length >= cfg.callsPerHour) return res.status(429).json({ error: 'Call limit reached for this hour', field: 'to' });
 
-      const extra = new URLSearchParams({ ...(shop ? { shop } : {}), ...(dist ? { district: dist } : {}) }).toString();
+      const extra = new URLSearchParams({ ...(shop ? { shop } : {}), ...(dist ? { district: dist } : {}), ...(card ? { card } : {}), ...(card === 'PHH' && mem ? { members: String(mem) } : {}), ...(bRice !== null ? { brice: String(bRice) } : {}), ...(bWheat !== null ? { bwheat: String(bWheat) } : {}) }).toString();
       const answerUrl = `${cfg.publicBase}/twilio/voice?mode=enquiry&lang=${lang}&state=${st}${extra ? `&${extra}` : ''}`;
       const r = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(cfg.sid)}/Calls.json`, {
         method: 'POST',
@@ -320,6 +329,10 @@ export function attachPhoneStream(server, { core, cfg, log = console }) {
             anyLanguage: true,
             shopId: ticket.shopId || null,
             district: ticket.district || null,
+            cardType: ticket.cardType || null,
+            members: ticket.members || null,
+            billedRice: ticket.billedRice ?? null,
+            billedWheat: ticket.billedWheat ?? null,
             onAudio: play,
             onEvent: (ev) => {
               if (ev.type === 'interrupted') send({ event: 'clear', streamSid });

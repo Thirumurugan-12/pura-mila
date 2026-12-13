@@ -110,12 +110,12 @@ function showKeyForm(msgKey) {
   $('#officerKey').focus();
 }
 
-async function load() {
+async function load({ quiet = false } = {}) {
   const state = $('#stateSel').value;
   // Until someone picks a month, let the server choose: it falls back to the latest month with data.
   const month = S.monthPicked ? $('#monthSel').value : '';
   try { localStorage.setItem('pm.state', state); } catch { /* noop */ }
-  S.loading = true; S.error = false; render();
+  if (!quiet) { S.loading = true; S.error = false; render(); }
   try {
     const q = `state=${encodeURIComponent(state)}${month ? `&month=${encodeURIComponent(month)}` : ''}`;
     const key = getKey();
@@ -174,6 +174,7 @@ async function init() {
     $('#officerKey').value = '';
     load();
   });
+  $('#callCard').addEventListener('change', () => { $('#callMembersField').hidden = $('#callCard').value !== 'PHH'; });
   $('#callForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('#callMsg');
@@ -185,7 +186,7 @@ async function init() {
       const res = await fetch('/api/calls', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-officer-key': getKey() },
-        body: JSON.stringify({ to: $('#callTo').value.trim(), lang: $('#callLang').value, state: $('#stateSel').value, consent: $('#callConsent').checked }),
+        body: JSON.stringify({ to: $('#callTo').value.trim(), lang: $('#callLang').value, state: $('#stateSel').value, cardType: $('#callCard').value, ...($('#callShop').value.trim() ? { shopId: $('#callShop').value.trim() } : {}), ...($('#callCard').value === 'PHH' ? { members: Number($('#callMembers').value) } : {}), ...($('#callBRice').value !== '' ? { billedRice: Number($('#callBRice').value) } : {}), ...($('#callBWheat').value !== '' ? { billedWheat: Number($('#callBWheat').value) } : {}), consent: $('#callConsent').checked }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -218,3 +219,5 @@ async function init() {
 }
 
 init();
+// New reports (from the app, Talk live or calls) show up without a reload.
+setInterval(() => { if (!document.hidden && !S.loading) load({ quiet: true }); }, 15000);

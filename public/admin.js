@@ -28,9 +28,9 @@ function parseCsv(text) {
   const split = (l) => l.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
   let header = split(lines[0]).map((h) => h.toLowerCase());
   let body = lines.slice(1);
-  if (!header.some((h) => /phone|mobile|number/.test(h))) { header = ['phone', 'state', 'district', 'shop', 'language']; body = lines; }
+  if (!header.some((h) => /phone|mobile|number/.test(h))) { header = ['phone', 'state', 'district', 'shop', 'language', 'card', 'members', 'rice', 'wheat']; body = lines; }
   const col = (re) => header.findIndex((h) => re.test(h));
-  const ix = { phone: col(/phone|mobile|number/), state: col(/state/), district: col(/district|region|area/), shop: col(/shop|fps/), language: col(/lang/) };
+  const ix = { phone: col(/phone|mobile|number/), state: col(/state/), district: col(/district|region|area/), shop: col(/shop|fps/), language: col(/lang/), card: col(/card|type/), members: col(/member|people|persons|family/), rice: col(/rice|chawal/), wheat: col(/wheat|gehun/) };
   const langs = new Set((S.cfg?.liveLanguages || []).map((l) => l.code));
   const states = new Set((S.cfg?.states || []).map((s) => s.code));
   const rows = [];
@@ -49,6 +49,10 @@ function parseCsv(text) {
       state,
       district: (c[ix.district] || '').trim(),
       shop: (c[ix.shop] || '').trim().toUpperCase(),
+      card: /^(PHH|AAY)$/i.test((c[ix.card] || '').trim()) ? (c[ix.card] || '').trim().toUpperCase() : '',
+      members: /^\d{1,2}$/.test((c[ix.members] || '').trim()) ? Number(c[ix.members].trim()) : null,
+      rice: /^\d+(\.\d+)?$/.test((c[ix.rice] || '').trim()) ? Number(c[ix.rice].trim()) : null,
+      wheat: /^\d+(\.\d+)?$/.test((c[ix.wheat] || '').trim()) ? Number(c[ix.wheat].trim()) : null,
       lang: langs.has(lang) ? lang : STATE_LANG[state] || 'hi',
       picked: true,
       status: '',
@@ -149,7 +153,7 @@ async function callOne(r) {
   try {
     const out = await api('/api/calls', {
       method: 'POST',
-      body: JSON.stringify({ to: r.phone, lang: r.lang, state: r.state, consent: true, ...(r.shop ? { shopId: r.shop } : {}), ...(r.district ? { district: r.district } : {}) }),
+      body: JSON.stringify({ to: r.phone, lang: r.lang, state: r.state, consent: true, ...(r.shop ? { shopId: r.shop } : {}), ...(r.district ? { district: r.district } : {}), ...(r.card ? { cardType: r.card } : {}), ...(r.card === 'PHH' && r.members ? { members: r.members } : {}), ...(r.rice != null ? { billedRice: r.rice } : {}), ...(r.wheat != null ? { billedWheat: r.wheat } : {}) }),
     });
     r.sid = out.sid;
     r.status = out.status || 'queued';
@@ -243,7 +247,7 @@ async function init() {
   $('#clearBtn').addEventListener('click', () => { S.rows = []; $('#csvText').value = ''; $('#loadMsg').textContent = ''; $('#pickBox').hidden = true; $('#goBox').hidden = true; render(); });
   $('#sampleCsv').addEventListener('click', (e) => {
     e.preventDefault();
-    const csv = 'phone,state,district,shop,language\n+919800000001,UP,Lucknow,214,hi\n+919800000002,UP,Lucknow,108,hi\n+919800000003,TN,Chennai,2207,ta\n+919800000004,BR,Patna,,hi\n';
+    const csv = 'phone,state,district,shop,language,card,members,rice,wheat\n+919800000001,UP,Lucknow,214,hi,PHH,5,10,15\n+919800000002,UP,Lucknow,108,hi,AAY,,14,21\n+919800000003,TN,Chennai,2207,ta,PHH,4,20,\n+919800000004,BR,Patna,,hi,PHH,6,18,12\n';
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'families-sample.csv' });
     a.click();
   });

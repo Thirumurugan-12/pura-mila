@@ -55,8 +55,14 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
     ...(extra.anyLanguage ? ['If the person speaks a different Indian language, switch to that language and stay in it.'] : []),
     ...(RULE_LANGS.includes(lang) && !extra.anyLanguage ? [] : ['check_ration\'s "say" text may be in English or Hindi: say the same facts in the person\'s language, keeping every number exactly as given.']),
     `The card is from state ${state}. Talk like a neighbour, not a form. Never open with "what is your card type" or "how much ration did you get".`,
-    'Start warmly: ask whether they just bought their ration. To know what they are owed, ask in plain words whether it is the regular',
-    'priority card (PHH) or the Antyodaya card (AAY), and how many people are on it. Then call get_quota and tell them what they should get,',
+    ...(extra.cardType && (extra.cardType === 'AAY' || extra.members)
+      ? [`Their card is already known from our list: ${extra.cardType === 'AAY' ? 'Antyodaya (AAY)' : `priority household (PHH) with ${extra.members} people`}. Never ask the card type or the number of people.`,
+        'Start warmly, then call get_quota with that card and tell them what they should get,']
+      : extra.cardType
+        ? [`Their card is already known from our list: priority household (PHH). Never ask the card type; ask only how many people are on it.`,
+          'Then call get_quota and tell them what they should get,']
+        : ['Start warmly: ask whether they just bought their ration. To know what they are owed, ask in plain words whether it is the regular',
+          'priority card (PHH) or the Antyodaya card (AAY), and how many people are on it. Then call get_quota and tell them what they should get,']),
     'for example "your family should get 25 kg: 10 kg rice and 15 kg wheat". Then ask it the way the bill frames it: the bill (ePoS slip)',
     'should show the full quota given, so did they really get all of it in their bag? For example "Bill mein 25 kilo likha hoga, lekin kya',
     'aapko sach mein poora 25 kilo mila?" (Tamil: "bill-la 25 kilo-nu irukkum, aana idhu ellam ungalukku kedaichutha?").',
@@ -95,6 +101,13 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
       'Keep every turn to one or two short sentences: it is a phone line. When you are done, say a short goodbye and then call end_call.',
     );
     if (mode === 'enquiry') {
+      const billed = [extra.billedRice != null ? `${extra.billedRice} kg rice` : '', extra.billedWheat != null ? `${extra.billedWheat} kg wheat` : ''].filter(Boolean).join(' and ');
+      if (billed) lines.push(
+        `They have already collected this month's ration: the shop's ePoS bill records ${billed} given to them. Do not ask what they bought or`,
+        'what card they have. Say what the bill records and ask whether they really got all of it in their bag (Hindi: "bill mein ... likha hai,',
+        'kya aapko sach mein poora mila?"). If not, ask how much they actually got of each grain. A bill above what they got is hard evidence:',
+        'pass evidence slip_sms unless they weighed it.',
+      );
       if (extra.shopId) lines.push(`Our list says their ration shop number is ${extra.shopId}${extra.district ? `, in ${extra.district} district` : ''}: confirm it with them instead of asking for it.`);
       lines.push(
         'You are calling this person on behalf of a ration social-audit team; they did not call you. Speak first: greet them, say in one',
@@ -199,7 +212,7 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
   let ai = null;
   let active = 0;
 
-  async function open({ lang = 'hi', state, mode = 'app', anyLanguage = false, shopId = null, district = null, onAudio = () => {}, onEvent = () => {} }) {
+  async function open({ lang = 'hi', state, mode = 'app', anyLanguage = false, shopId = null, district = null, cardType = null, members = null, billedRice = null, billedWheat = null, onAudio = () => {}, onEvent = () => {} }) {
     if (!isLiveLang(lang)) lang = 'hi';
     const toolLang = RULE_LANGS.includes(lang) ? lang : 'en';
     const st = ent.states[String(state || '').toUpperCase()] ? String(state).toUpperCase() : Object.keys(ent.states)[0];
@@ -266,7 +279,7 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
         model: cfg.model,
         config: {
           responseModalities: ['AUDIO'],
-          systemInstruction: systemInstruction(lang, st, stateGrains(ent, st), mode, { anyLanguage, shopId, district }),
+          systemInstruction: systemInstruction(lang, st, stateGrains(ent, st), mode, { anyLanguage, shopId, district, cardType, members, billedRice, billedWheat }),
           tools: [{ functionDeclarations: declarations }],
           speechConfig: { languageCode: LANG_CODES[lang] || 'hi-IN' },
           inputAudioTranscription: { languageCodes: [...new Set([LANG_CODES[lang], 'hi-IN', 'en-IN'])] },
@@ -358,6 +371,8 @@ export function attachLive(server, { core, log = console }) {
       live = await core.open({
         lang,
         state: url.searchParams.get('state'),
+        cardType: ['PHH', 'AAY'].includes(String(url.searchParams.get('card') || '').toUpperCase()) ? String(url.searchParams.get('card')).toUpperCase() : null,
+        members: (() => { const n = Number(url.searchParams.get('members')); return Number.isInteger(n) && n >= 1 && n <= 20 ? n : null; })(),
         mode: 'app',
         onAudio: (pcm) => { if (ws.readyState === ws.OPEN) ws.send(pcm); },
         onEvent: (ev) => {

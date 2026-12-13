@@ -885,6 +885,8 @@ async function runLive() {
   try {
     LIVE.session = await startLive({
       lang: ($('#liveLang') && !$('#liveLang').hidden && $('#liveLang').value) || getLang(),
+      cardType: $('#liveCard') && !$('#liveCard').hidden ? $('#liveCard').value : null,
+      members: $('#liveCard')?.value === 'PHH' ? Number($('#liveMembers').value) : null,
       state: S.state,
       onStatus: liveStatus,
       onHeard: (x) => liveLine('you', x),
@@ -1083,6 +1085,10 @@ async function init() {
         sel.value = getLang();
         document.addEventListener('langchange', () => { sel.value = getLang(); });
         sel.hidden = false;
+        $('#liveCard').hidden = false;
+        const syncMembers = () => { $('#liveMembers').hidden = $('#liveCard').value !== 'PHH'; };
+        $('#liveCard').addEventListener('change', syncMembers);
+        syncMembers();
       }
     }
     if (cfg && cfg.phone && cfg.phone.number) {
