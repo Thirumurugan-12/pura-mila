@@ -119,6 +119,8 @@ async function load() {
     const data = await res.json();
     $('#keyForm').hidden = true;
     S.locked = false;
+    // Calls need the officer key (the server refuses without it), so the form only shows once the board opens with one.
+    $('#callForm').hidden = !(S.canCall && getKey());
     S.shops = Array.isArray(data.shops) ? data.shops : [];
     S.hidden = data.hidden && Number.isFinite(data.hidden.shops) ? data.hidden : { shops: 0, reports: 0 };
     S.access = data.access || null;
@@ -138,6 +140,7 @@ async function init() {
   try {
     const cfg = await (await fetch('/api/config')).json();
     if (Array.isArray(cfg.states) && cfg.states.length) S.states = cfg.states;
+    S.canCall = Boolean(cfg.phone && cfg.phone.calls);
   } catch { /* fallback */ }
   let saved = null;
   try { saved = localStorage.getItem('pm.state'); } catch { /* noop */ }
@@ -154,6 +157,31 @@ async function init() {
     setKey($('#officerKey').value.trim());
     $('#officerKey').value = '';
     load();
+  });
+  $('#callForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('#callMsg');
+    const btn = e.target.querySelector('button');
+    btn.disabled = true;
+    msg.classList.remove('key-msg-error');
+    msg.textContent = '…';
+    try {
+      const res = await fetch('/api/calls', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-officer-key': getKey() },
+        body: JSON.stringify({ to: $('#callTo').value.trim(), lang: $('#callLang').value, state: $('#stateSel').value, consent: $('#callConsent').checked }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      msg.innerHTML = bi('call_ok');
+      $('#callTo').value = '';
+      $('#callConsent').checked = false;
+    } catch (err) {
+      msg.classList.add('key-msg-error');
+      msg.textContent = t('call_fail', { e: err.message });
+    } finally {
+      btn.disabled = false;
+    }
   });
   $('#stateSel').addEventListener('change', load);
   $('#monthSel').addEventListener('change', () => { S.monthPicked = Boolean($('#monthSel').value); load(); });

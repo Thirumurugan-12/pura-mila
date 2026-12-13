@@ -968,6 +968,13 @@ async function init() {
       renderStates();
     }
     if (cfg && cfg.live && liveSupported()) $('#liveBtn').hidden = false;
+    if (cfg && cfg.phone && cfg.phone.number) {
+      const line = $('#phoneLine');
+      const show = () => { line.innerHTML = bi('phone_line', { n: cfg.phone.number }); };
+      show();
+      line.hidden = false;
+      document.addEventListener('langchange', show);
+    }
   }).catch(() => { /* fallback states already rendered */ });
 
   api('/api/health').catch(() => {

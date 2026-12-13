@@ -32,6 +32,20 @@ GEMINI_LIVE=vertex GOOGLE_CLOUD_PROJECT=YOUR_PROJECT npm start
 
 Defaults: model `gemini-3.8-live`, region `asia-south1` (override with `GEMINI_LIVE_MODEL`, `GOOGLE_CLOUD_LOCATION`), 3 sessions at once (`GEMINI_LIVE_MAX_SESSIONS`), 5 minutes per session. Transcripts are not logged or stored. In Docker, mount your credentials (see `docker-compose.yml`). Without these settings the "Talk live" button is hidden and nothing changes.
 
+**MCP server for the rules.** The same tools are an MCP server: `check_ration`, `get_quota`, `shop_board` and `save_report`. Gemini Live takes its tools from it (connected in-process), and any MCP client can use them:
+
+- Streamable HTTP: `http://localhost:3000/mcp`. With `OFFICER_KEY` set, `shop_board` is listed only for a client sending `Authorization: Bearer <key>`.
+- stdio: `npm run mcp`, e.g. `claude mcp add pura-mila -- node /path/to/pura-mila/server/mcp-stdio.js`.
+
+Every number still comes from `data/entitlements.json`; no tool asks for or stores names or phone numbers. `save_report` needs `consent: true`.
+
+**Optional: phone line (Twilio).** For families without a smartphone or data. With Talk live on, set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` and `PUBLIC_BASE_URL` (an https tunnel to this server, e.g. `ngrok http 3000`), then set the Twilio number's voice webhook to `PUBLIC_BASE_URL/twilio/voice` (POST).
+
+- **They call us:** the caller presses 1 (Uttar Pradesh), 2 (Bihar) or 3 (Tamil Nadu) and talks to Gemini Live. With no screen, it reads out the complaint reference and, if they agree, saves an anonymous report.
+- **We call them:** with `OFFICER_KEY` set, the officer board shows a "Call a family" form (`POST /api/calls`). The family must have agreed to be called. Gemini speaks first, says why it is calling, and asks whether they got their full ration. At most 20 calls an hour (`TWILIO_MAX_CALLS_PER_HOUR`).
+
+Webhooks are checked against Twilio's signature, and the media stream needs a signed one-minute ticket. Phone numbers are never stored or logged. A Twilio trial account can only call verified numbers and plays a trial notice first.
+
 ## Try it in 60 seconds
 
 1. Tap **60 सेकंड डेमो / 60-second demo**. It types and speaks a real case through the real engine, with no microphone needed.
@@ -64,14 +78,17 @@ speech (browser Web Speech API, hi-IN)  ->  /api/parse   Hinglish/Hindi -> card 
 | `data/entitlements.json` | NFSA rules, helplines | plain JSON, editable per state; sources in `data/SOURCES.md` |
 | Node 22 + Express | server | no database, data is stored in a JSON file in a Docker volume |
 | Gemini Live on Vertex AI (optional) | Talk live mode | off by default; about $0.02 per minute of talk. If it is off or down, the button is hidden and the one-shot voice and typing paths work as before |
+| MCP TypeScript SDK + zod | MCP server (`/mcp`, `npm run mcp`) and Gemini Live's tools | open source; the rules underneath are plain functions |
+| Twilio Programmable Voice (optional) | phone line, inbound and outbound | off by default; pay per minute plus the number. Called through its REST API with `fetch`, no Twilio SDK |
 
 ## Project layout
 
 ```
-server/   parse.js (Hinglish parser) · rules.js (entitlement engine) · slip.js · store.js · summary.js · seed.js · index.js
+server/   parse.js (Hinglish parser) · rules.js (entitlement engine) · services.js · slip.js · store.js · summary.js · seed.js · index.js
+          live.js (Gemini Live) · mcp.js + mcp-stdio.js (MCP server) · phone.js (Twilio)
 public/   index.html + app.js + speech.js (citizen app) · officer.html + officer.js · styles.css · fonts/ (Mukta, OFL)
 data/     entitlements.json · SOURCES.md · FACTS.md
-test/     98 tests (node:test)
+test/     163 tests (node:test)
 docs/     deck/Pura-Mila-deck.pdf · demo-script.md · screens/
 ```
 

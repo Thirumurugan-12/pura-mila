@@ -1,0 +1,115 @@
+// The app's core actions, shared by the HTTP API, the MCP server and the voice bridges (browser and phone).
+// Every verdict, slip and saved report goes through here, so all doors give the same answer.
+import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { checkReceipt, computeEntitlement, ValidationError } from './rules.js';
+import { speechFor, buildSlip, moneyText, SPLIT_NOTE, currentMonth, isMonth, makeRefId, REF_ID_RE } from './slip.js';
+import { boardSummary } from './summary.js';
+
+export function createServices({ ent, store, env = process.env }) {
+  // With OFFICER_KEY set, only officials holding the key can read the shop board or place calls.
+  const officerKey = (env.OFFICER_KEY || '').trim();
+  const keyOk = (given) => {
+    if (!officerKey) return true;
+    const a = Buffer.from(String(given || ''));
+    const b = Buffer.from(officerKey);
+    return a.length === b.length && timingSafeEqual(a, b);
+  };
+
+  function readMonth(m) {
+    if (m === undefined || m === null || m === '') return currentMonth();
+    if (!isMonth(m)) throw new ValidationError('month must look like 2026-11', 'month');
+    return m;
+  }
+
+  function readShopId(s) {
+    if (s === undefined || s === null || s === '') return null;
+    const v = String(s).trim();
+    if (!/^[A-Za-z0-9-]{1,20}$/.test(v)) throw new ValidationError('shopId must be letters/digits (max 20)', 'shopId');
+    return v.toUpperCase();
+  }
+
+  function runCheck(body, refId) {
+    const result = checkReceipt(ent, body);
+    const month = readMonth(body.month);
+    const shopId = readShopId(body.shopId);
+    return {
+      result,
+      month,
+      shopId,
+      response: {
+        state: result.state,
+        cardType: result.cardType,
+        members: result.members,
+        entitled: result.entitled,
+        received: result.received,
+        short: result.short,
+        status: result.status,
+        moneyValueRs: result.moneyValueRs,
+        moneyBasis: result.moneyBasis,
+        moneyText: moneyText(result),
+        ...(result.variesByDistrict ? { splitNote: SPLIT_NOTE } : {}),
+        speech: speechFor(ent, result),
+        slip: buildSlip(ent, result, { shopId, month, refId }),
+      },
+    };
+  }
+
+  /** Saves one anonymous report. Needs consent: true. Stores kilos, never people. */
+  function saveReport(body) {
+    if (!body || body.consent !== true) throw new ValidationError('consent must be true to save a report', 'consent');
+    const refId = typeof body.refId === 'string' && REF_ID_RE.test(body.refId) ? body.refId : undefined;
+    const { result, month, shopId } = runCheck(body, refId);
+    return store.add({
+      id: randomUUID(),
+      refId: refId || makeRefId(result.state, month),
+      ts: new Date().toISOString(),
+      month,
+      state: result.state,
+      shopId,
+      cardType: result.cardType,
+      members: result.members,
+      entitledTotal: result.entitled.total,
+      receivedTotal: result.received.total,
+      shortTotal: result.short.total,
+      status: result.status,
+    });
+  }
+
+  /** The officer board for a state and month (shops with fewer than 5 reports are only counted). */
+  function board({ state = null, month } = {}) {
+    const st = state ? String(state).toUpperCase() : null;
+    if (st && !ent.states[st]) throw new ValidationError(`Unknown state "${state}"`, 'state');
+    let m = readMonth(month);
+    const all = store.list();
+    // No month asked for and nothing this month yet: show the latest month that has data.
+    if (!month && !all.some((r) => r.month === m && (!st || r.state === st))) {
+      const months = all.filter((r) => !st || r.state === st).map((r) => r.month).sort();
+      if (months.length) m = months[months.length - 1];
+    }
+    const b = boardSummary(all, { state: st, month: m });
+    return { month: m, state: st, access: officerKey ? 'restricted' : 'open-demo', demo: b.shops.some((s) => s.demo), ...b };
+  }
+
+  /** What a card should get this month, straight from the rules file. */
+  function quota({ state, cardType, members }) {
+    const st = String(state || '').toUpperCase();
+    const s = ent.states[st];
+    if (!s) throw new ValidationError(`Unknown state "${state}"`, 'state');
+    const ct = String(cardType || '').trim().toUpperCase();
+    const entitled = computeEntitlement(ent, st, ct, members);
+    return {
+      state: st,
+      stateName: s.name,
+      cardType: ct,
+      members: ct === 'AAY' ? null : members,
+      entitledKg: entitled,
+      priceRsPerKg: s.priceRsPerKg ?? 0,
+      helpline: s.helpline,
+      tollFree: s.tollFree ?? null,
+      splitVariesByDistrict: Boolean(s.variesByDistrict),
+      notes: s.notes ?? null,
+    };
+  }
+
+  return { ent, officerKey, keyOk, readMonth, readShopId, runCheck, saveReport, board, quota };
+}

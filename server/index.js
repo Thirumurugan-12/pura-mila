@@ -3,14 +3,15 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { parseUtterance } from './parse.js';
-import { checkReceipt, CARD_TYPES, ValidationError } from './rules.js';
-import { speechFor, buildSlip, moneyText, SPLIT_NOTE, LANGUAGES, currentMonth, isMonth, makeRefId, REF_ID_RE } from './slip.js';
+import { CARD_TYPES, ValidationError } from './rules.js';
+import { LANGUAGES, currentMonth } from './slip.js';
 import { createStore } from './store.js';
 import { seedDemo } from './seed.js';
-import { boardSummary } from './summary.js';
-import { attachLive, liveSettings } from './live.js';
+import { createServices } from './services.js';
+import { attachLive, createLiveCore } from './live.js';
+import { mountMcp } from './mcp.js';
+import { mountPhone, attachPhoneStream } from './phone.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -45,7 +46,7 @@ const PLACEHOLDER_HTML = `<!doctype html><html lang="hi"><head><meta charset="ut
 <body><h1>पूरा मिला? / Pura Mila?</h1><p>The server is running. The app screen (<code>public/index.html</code>) is not in this build.</p>
 <p>API: <a href="/api/health">/api/health</a> · <a href="/api/config">/api/config</a> · <a href="/api/shops/summary?state=UP">/api/shops/summary?state=UP</a></p></body></html>`;
 
-export function createApp({ entitlements, store, env = process.env } = {}) {
+export function createApp({ entitlements, store, env = process.env, fetchImpl, log = console } = {}) {
   const ent = entitlements || loadEntitlements();
   const app = express();
   app.disable('x-powered-by');
@@ -57,15 +58,15 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
 
   const api = express.Router();
   const sarvamKey = Boolean(env.SARVAM_API_KEY && env.SARVAM_API_KEY.trim());
-  // With OFFICER_KEY set, only officials holding the key can read the shop board. Without it the board
-  // is open, which is fine for the demo and is reported as access: 'open-demo'.
-  const officerKey = (env.OFFICER_KEY || '').trim();
-  const keyOk = (given) => {
-    if (!officerKey) return true;
-    const a = Buffer.from(String(given || ''));
-    const b = Buffer.from(officerKey);
-    return a.length === b.length && timingSafeEqual(a, b);
-  };
+  const svc = createServices({ ent, store, env });
+  const { runCheck } = svc;
+  app.locals.svc = svc;
+  // Gemini Live core (null when off), the MCP endpoint, and the phone line all share the same services.
+  const core = createLiveCore({ svc, env, log });
+  app.locals.core = core;
+  mountMcp(app, svc, { log });
+  const phone = mountPhone(app, { svc, core, env, log, ...(fetchImpl ? { fetchImpl } : {}) });
+  app.locals.phone = phone;
 
   api.get('/health', (req, res) => {
     res.json({
@@ -102,7 +103,9 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
       languages: LANGUAGES,
       valueRsPerKg: ent.valueRsPerKg ?? null,
       currentMonth: currentMonth(),
-      live: liveSettings(env).enabled,
+      live: Boolean(core),
+      phone: phone.enabled ? { number: phone.from, calls: Boolean(svc.officerKey) } : null,
+      mcp: '/mcp',
     });
   });
 
@@ -114,45 +117,6 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
     res.json({ ...out, state: typeof state === 'string' && ent.states[state.toUpperCase()] ? state.toUpperCase() : null });
   });
 
-  function readMonth(m) {
-    if (m === undefined || m === null || m === '') return currentMonth();
-    if (!isMonth(m)) throw new ValidationError('month must look like 2026-11', 'month');
-    return m;
-  }
-
-  function readShopId(s) {
-    if (s === undefined || s === null || s === '') return null;
-    const v = String(s).trim();
-    if (!/^[A-Za-z0-9-]{1,20}$/.test(v)) throw new ValidationError('shopId must be letters/digits (max 20)', 'shopId');
-    return v.toUpperCase();
-  }
-
-  function runCheck(body, refId) {
-    const result = checkReceipt(ent, body);
-    const month = readMonth(body.month);
-    const shopId = readShopId(body.shopId);
-    return {
-      result,
-      month,
-      shopId,
-      response: {
-        state: result.state,
-        cardType: result.cardType,
-        members: result.members,
-        entitled: result.entitled,
-        received: result.received,
-        short: result.short,
-        status: result.status,
-        moneyValueRs: result.moneyValueRs,
-        moneyBasis: result.moneyBasis,
-        moneyText: moneyText(result),
-        ...(result.variesByDistrict ? { splitNote: SPLIT_NOTE } : {}),
-        speech: speechFor(ent, result),
-        slip: buildSlip(ent, result, { shopId, month, refId }),
-      },
-    };
-  }
-
   app.locals.runCheck = runCheck;
 
   api.post('/check', (req, res) => {
@@ -160,43 +124,17 @@ export function createApp({ entitlements, store, env = process.env } = {}) {
   });
 
   api.post('/reports', (req, res) => {
-    const body = req.body || {};
-    if (body.consent !== true) throw new ValidationError('consent must be true to save a report', 'consent');
-    const refId = typeof body.refId === 'string' && REF_ID_RE.test(body.refId) ? body.refId : undefined;
-    const { result, month, shopId } = runCheck(body, refId);
-    const rec = store.add({
-      id: randomUUID(),
-      refId: refId || makeRefId(result.state, month),
-      ts: new Date().toISOString(),
-      month,
-      state: result.state,
-      shopId,
-      cardType: result.cardType,
-      members: result.members,
-      entitledTotal: result.entitled.total,
-      receivedTotal: result.received.total,
-      shortTotal: result.short.total,
-      status: result.status,
-    });
+    const rec = svc.saveReport(req.body || {});
     res.status(201).json({ refId: rec.refId, status: rec.status });
   });
 
   api.get('/shops/summary', (req, res) => {
-    if (!keyOk(req.get('x-officer-key'))) {
+    if (!svc.keyOk(req.get('x-officer-key'))) {
       return res.status(401).json({ error: 'Officer key required to view the shop board', field: 'officer_key' });
     }
-    const state = req.query.state ? String(req.query.state).toUpperCase() : null;
-    if (state && !ent.states[state]) throw new ValidationError(`Unknown state "${req.query.state}"`, 'state');
-    let month = readMonth(req.query.month);
-    const all = store.list();
-    // No month asked for and nothing this month yet: show the latest month that has data.
-    if (!req.query.month && !all.some((r) => r.month === month && (!state || r.state === state))) {
-      const months = all.filter((r) => !state || r.state === state).map((r) => r.month).sort();
-      if (months.length) month = months[months.length - 1];
-    }
-    const board = boardSummary(all, { state, month });
+    const board = svc.board({ state: req.query.state || null, month: req.query.month || undefined });
     res.set('Cache-Control', 'no-store');
-    res.json({ month, state, access: officerKey ? 'restricted' : 'open-demo', demo: board.shops.some((s) => s.demo), ...board });
+    res.json(board);
   });
 
   api.use((req, res) => res.status(404).json({ error: `No such endpoint: ${req.method} ${req.originalUrl}` }));
@@ -235,7 +173,10 @@ if (isMain) {
         (hasUi ? '' : ' public/index.html missing: serving placeholder page.'),
     );
   });
-  attachLive(server, { ent, runCheck: app.locals.runCheck });
+  attachLive(server, { core: app.locals.core });
+  attachPhoneStream(server, { core: app.locals.core, cfg: app.locals.phone });
+  if (app.locals.phone.enabled) console.log(`[phone] Twilio line ${app.locals.phone.from}; webhooks at ${app.locals.phone.publicBase}/twilio/voice`);
+  console.log(`[mcp] MCP server at http://localhost:${port}/mcp (Streamable HTTP); stdio: npm run mcp`);
   const stop = () => server.close(() => process.exit(0));
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);

@@ -5,11 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../server/index.js';
 import { createStore } from '../server/store.js';
-import { liveSettings, handleCheckRation, checkRationTool, systemInstruction, attachLive, stateGrains } from '../server/live.js';
+import { liveSettings, handleCheckRation, openToolbox, systemInstruction, attachLive, stateGrains, jsonSchemaToGemini } from '../server/live.js';
 import { ent, expectedEntitlement } from './helpers.js';
 
 const app = createApp({ entitlements: ent, store: createStore(fs.mkdtempSync(path.join(os.tmpdir(), 'pm-live-'))), env: {} });
 const runCheck = app.locals.runCheck;
+const svc = app.locals.svc;
 
 test('live: off unless GEMINI_LIVE=vertex and a project are both set', () => {
   assert.equal(liveSettings({}).enabled, false);
@@ -41,15 +42,43 @@ test('live: a bad field goes back to the model as an error to ask again', () => 
   assert.ok(!('check' in r));
 });
 
-test('live: tool and instructions keep the model away from the maths and personal data', () => {
-  const tool = checkRationTool(Object.keys(ent.states));
-  const fn = tool.functionDeclarations[0];
-  assert.equal(fn.name, 'check_ration');
-  assert.deepEqual(fn.parameters.properties.state.enum, Object.keys(ent.states));
+test('live: Gemini gets its tools from our MCP server, and they keep it away from the maths', async () => {
+  const box = await openToolbox(svc, ['check_ration']);
+  try {
+    assert.deepEqual(box.declarations.map((d) => d.name), ['check_ration']);
+    const fn = box.declarations[0];
+    assert.equal(fn.behavior, 'BLOCKING');
+    assert.deepEqual(fn.parameters.properties.state.enum, Object.keys(ent.states));
+    assert.equal(fn.parameters.properties.language, undefined, 'the bridge fills the language');
+    const res = await box.call('check_ration', { state: 'UP', card_type: 'PHH', members: 5, rice_kg: 8, wheat_kg: 12, language: 'hi' });
+    assert.equal(res.structuredContent.status, 'SHORT');
+    assert.equal(res.structuredContent.say, res.structuredContent.check.speech.hi);
+  } finally {
+    await box.close();
+  }
+  const phoneBox = await openToolbox(svc, ['check_ration', 'save_report']);
+  assert.deepEqual(phoneBox.declarations.map((d) => d.name).sort(), ['check_ration', 'save_report']);
+  await phoneBox.close();
   const sys = systemInstruction('ta', 'TN');
   assert.match(sys, /Tamil/);
   assert.match(sys, /Never work out an entitlement/);
   assert.match(sys, /Aadhaar/);
+});
+
+test('live: phone instructions speak first, read the reference and ask before saving', () => {
+  const inbound = systemInstruction('hi', 'UP', ['rice', 'wheat'], 'phone');
+  assert.match(inbound, /no screen/);
+  assert.match(inbound, /consent true/);
+  assert.match(inbound, /end_call/);
+  assert.doesNotMatch(inbound, /on behalf of/);
+  const outbound = systemInstruction('hi', 'UP', ['rice', 'wheat'], 'enquiry');
+  assert.match(outbound, /on behalf of a ration social-audit team/);
+  assert.match(outbound, /Never pressure anyone/);
+});
+
+test('live: JSON Schema from MCP becomes a Gemini schema', () => {
+  const g = jsonSchemaToGemini({ type: 'object', properties: { a: { type: 'string', enum: ['X'] }, n: { type: ['number', 'null'] } }, required: ['a'], additionalProperties: false });
+  assert.deepEqual(g, { type: 'OBJECT', properties: { a: { type: 'STRING', enum: ['X'] }, n: { type: 'NUMBER' } }, required: ['a'] });
 });
 
 test('live: /api/config says live is off, and no socket is attached', async () => {
@@ -58,7 +87,8 @@ test('live: /api/config says live is off, and no socket is attached', async () =
   try {
     const cfg = await (await fetch(`http://127.0.0.1:${srv.address().port}/api/config`)).json();
     assert.equal(cfg.live, false);
-    assert.equal(attachLive(srv, { ent, runCheck, env: {} }), false);
+    assert.equal(attachLive(srv, { core: app.locals.core }), false);
+    assert.equal(cfg.phone, null);
   } finally {
     srv.close();
   }

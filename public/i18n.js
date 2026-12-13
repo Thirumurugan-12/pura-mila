@@ -205,6 +205,15 @@ export const STR = {
 
   // talk live (Gemini Live)
   live_btn: { hi: 'बात करें (लाइव)', en: 'Talk live', ta: 'நேரடியாகப் பேசுங்கள்' },
+  phone_line: { hi: 'स्मार्टफ़ोन नहीं? किसी भी फ़ोन से कॉल करें: {n}', en: 'No smartphone? Call from any phone: {n}', ta: 'ஸ்மார்ட்போன் இல்லையா? எந்த போனிலிருந்தும் அழைக்கவும்: {n}' },
+  call_title: { hi: 'परिवार को कॉल करके पूछें', en: 'Call a family to enquire', ta: 'குடும்பத்தை அழைத்து விசாரிக்கவும்' },
+  call_body: { hi: 'पूरा मिला परिवार को कॉल करके पूछेगा कि इस महीने पूरा राशन मिला या नहीं। नंबर सेव नहीं होता।', en: 'Pura Mila will call and ask whether they got their full ration this month. The number is not stored.', ta: 'இந்த மாதம் முழு ரேஷன் கிடைத்ததா என்று பூரா மிலா அழைத்துக் கேட்கும். எண் சேமிக்கப்படாது.' },
+  call_to: { hi: 'फ़ोन नंबर', en: 'Phone number', ta: 'தொலைபேசி எண்' },
+  call_lang: { hi: 'भाषा', en: 'Language', ta: 'மொழி' },
+  call_consent: { hi: 'परिवार ने कॉल के लिए हाँ कहा है', en: 'The family agreed to be called', ta: 'அழைப்புக்குக் குடும்பம் சம்மதித்தது' },
+  call_btn: { hi: 'कॉल करें', en: 'Place the call', ta: 'அழைக்கவும்' },
+  call_ok: { hi: 'कॉल लग रही है।', en: 'Calling now.', ta: 'அழைக்கப்படுகிறது.' },
+  call_fail: { hi: 'कॉल नहीं लगी: {e}', en: 'Call not placed: {e}', ta: 'அழைப்பு செய்ய முடியவில்லை: {e}' },
   live_title: { hi: 'बोलिए, मैं सुन रहा हूँ', en: 'Speak, I am listening', ta: 'பேசுங்கள், கேட்கிறேன்' },
   live_connecting: { hi: 'जुड़ रहा है…', en: 'Connecting…', ta: 'இணைக்கிறது…' },
   live_listening: { hi: 'सुन रहा है', en: 'Listening', ta: 'கேட்கிறது' },

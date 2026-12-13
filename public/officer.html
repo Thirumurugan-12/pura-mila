@@ -53,6 +53,23 @@
           <p class="key-msg" id="keyMsg" role="alert"></p>
         </form>
 
+        <form class="call-form" id="callForm" hidden>
+          <h2 class="call-title" data-i18n-one="call_title"></h2>
+          <p class="call-body" data-i18n="call_body"></p>
+          <div class="call-grid">
+            <div class="field">
+              <label for="callTo" data-i18n="call_to"></label>
+              <input id="callTo" type="tel" inputmode="tel" placeholder="+91 98765 43210" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label for="callLang" data-i18n="call_lang"></label>
+              <select id="callLang"><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="en">English</option></select>
+            </div>
+          </div>
+          <label class="call-consent"><input id="callConsent" type="checkbox" required> <span data-i18n="call_consent"></span></label>
+          <button class="btn btn-green" type="submit" data-i18n="call_btn"></button>
+          <p class="key-msg" id="callMsg" role="status"></p>
+        </form>
         <div class="controls">
           <div class="field">
             <label for="stateSel" data-i18n="state"></label>

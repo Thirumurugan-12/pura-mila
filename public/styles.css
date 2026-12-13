@@ -584,6 +584,20 @@ th[aria-sort="ascending"] .sort-btn svg { transform: rotate(180deg); }
 .key-form .key-msg:empty { display: none; }
 .hidden-note { margin-top: 12px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
 @media (max-width: 560px) { .key-form { grid-template-columns: 1fr; } }
+.call-form { display: grid; gap: 12px; margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--surface); border: 1.5px solid var(--line-strong); }
+.call-form[hidden] { display: none; }
+.call-title { margin: 0; font-size: 20px; }
+.call-body { margin: 0; color: var(--ink-2); }
+.call-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.call-consent { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+.call-consent input { width: 22px; height: 22px; }
+.call-form .btn { justify-self: start; }
+.call-form .key-msg { margin: 0; color: var(--ink-2); }
+.call-form .key-msg-error { color: var(--red); font-weight: 700; }
+.call-form .key-msg:empty { display: none; }
+@media (max-width: 560px) { .call-grid { grid-template-columns: 1fr; } .call-form .btn { justify-self: stretch; } }
+.phone-line { margin: 12px 0 0; font-size: 17px; font-weight: 600; color: var(--ink); }
+.phone-line[hidden] { display: none; }
 
 /* Talk live (Gemini Live) */
 .live-state { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: var(--green); margin: 8px 0 14px; }

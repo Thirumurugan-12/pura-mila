@@ -14,6 +14,11 @@ services:
       - GEMINI_LIVE=${GEMINI_LIVE:-}
       - GOOGLE_CLOUD_PROJECT=${GOOGLE_CLOUD_PROJECT:-}
       - GOOGLE_CLOUD_LOCATION=${GOOGLE_CLOUD_LOCATION:-asia-south1}
+      # Optional phone line through Twilio (needs Talk live). See .env.example.
+      - TWILIO_ACCOUNT_SID=${TWILIO_ACCOUNT_SID:-}
+      - TWILIO_AUTH_TOKEN=${TWILIO_AUTH_TOKEN:-}
+      - TWILIO_FROM_NUMBER=${TWILIO_FROM_NUMBER:-}
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}
       # - GOOGLE_APPLICATION_CREDENTIALS=/gcloud/application_default_credentials.json
     volumes:
       - reports:/app/server/store
