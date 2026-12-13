@@ -73,7 +73,7 @@ test('live: phone instructions speak first, read the reference and ask before sa
   assert.doesNotMatch(inbound, /on behalf of/);
   const outbound = systemInstruction('hi', 'UP', ['rice', 'wheat'], 'enquiry');
   assert.match(outbound, /on behalf of a ration social-audit team/);
-  assert.match(outbound, /Never pressure anyone/);
+  assert.match(outbound, /wrong person: apologise, say goodbye, call end_call/);
 });
 
 test('live: other languages speak the rules\' facts in their own language; enquiry confirms the listed shop', () => {
@@ -82,8 +82,8 @@ test('live: other languages speak the rules\' facts in their own language; enqui
   assert.match(te, /keeping every number exactly as given/);
   assert.doesNotMatch(systemInstruction('hi', 'UP'), /keeping every number exactly/);
   const enq = systemInstruction('bn', 'BR', ['rice', 'wheat'], 'enquiry', { anyLanguage: true, shopId: '331', district: 'Patna' });
-  assert.match(enq, /switch to that language/);
-  assert.match(enq, /shop number is 331, in Patna district/);
+  assert.match(enq, /switch to it and stay in it/);
+  assert.match(enq, /from shop 331/);
 });
 
 test('live: JSON Schema from MCP becomes a Gemini schema', () => {

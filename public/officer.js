@@ -27,8 +27,13 @@ function currentMonth() {
 }
 function label(key) { return t(key); }
 
+function callLine(s) {
+  const c = s.calls || {};
+  return c.answered ? `<span class="conf-why conf-measured">${esc(t('n_callans', { n: c.answered, f: c.feltLess || 0, s: c.noScale || 0 }))}</span>` : '';
+}
+
 function conf(s) {
-  if (!s.confidence) return '';
+  if (!s.confidence) return callLine(s);
   const why = [s.enquiryConfirmed ? t('n_calls', { n: s.enquiryConfirmed }) : '', s.hardEvidence ? t('n_hard', { n: s.hardEvidence }) : '', s.days ? t('n_days', { n: s.days }) : ''].filter(Boolean).join(' · ');
   const w = s.weighed || {};
   const measured = w.reports ? t('n_weighed', { n: w.reports, k: w.avgShortKg, s: w.shortReports }) : '';
@@ -36,7 +41,7 @@ function conf(s) {
   const missing = mi.length ? t('n_missing', { list: mi.map(([k, v]) => `${t(`item_${k}`)} ${v}`).join(', ') }) : '';
   const g = s.signs || {};
   const seen = g.answered ? [g.noScale ? t('n_noscale', { n: g.noScale, of: g.answered }) : '', g.noSlip ? t('n_noslip', { n: g.noSlip, of: g.answered }) : '', g.paid ? t('n_paid', { n: g.paid, of: g.answered }) : ''].filter(Boolean).join(' · ') : '';
-  return `<span class="conf conf-${s.confidence.toLowerCase()}" title="${esc(t('conf_help'))}">${esc(t(`conf_${s.confidence}`))}</span>${why ? `<span class="conf-why">${esc(why)}</span>` : ''}${measured ? `<span class="conf-why conf-measured">${esc(measured)}</span>` : ''}${seen ? `<span class="conf-why conf-seen">${esc(seen)}</span>` : ''}${missing ? `<span class="conf-why conf-seen">${esc(missing)}</span>` : ''}`;
+  return `<span class="conf conf-${s.confidence.toLowerCase()}" title="${esc(t('conf_help'))}">${esc(t(`conf_${s.confidence}`))}</span>${why ? `<span class="conf-why">${esc(why)}</span>` : ''}${measured ? `<span class="conf-why conf-measured">${esc(measured)}</span>` : ''}${seen ? `<span class="conf-why conf-seen">${esc(seen)}</span>` : ''}${missing ? `<span class="conf-why conf-seen">${esc(missing)}</span>` : ''}${callLine(s)}`;
 }
 
 function badge(flag) {

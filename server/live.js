@@ -49,6 +49,9 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
   const grainText = grains.length === 1
     ? `kilograms of ${grains[0]} received this month (this state gives only ${grains[0]}; do not ask about other grains)`
     : `kilograms of ${grains.join(' and of ')} received this month`;
+  const billedText = [extra.billedRice != null ? `${extra.billedRice} kg rice` : '', extra.billedWheat != null ? `${extra.billedWheat} kg wheat` : ''].filter(Boolean).join(' and ');
+  const billedHi = [extra.billedRice != null ? `${extra.billedRice} kilo chawal` : '', extra.billedWheat != null ? `${extra.billedWheat} kilo gehun` : ''].filter(Boolean).join(' aur ');
+  if (mode === 'enquiry') return enquiryScript(lang, l, state, extra);
   const lines = [
     'You are Pura Mila?, a patient voice helper for Indian ration (PDS) card holders who have just left the fair price shop.',
     `RESPOND IN ${l.toUpperCase()}. Speak ${l}, in short simple sentences. People may mix languages (Hinglish, Tanglish); understand that and reply in ${l}.`,
@@ -57,17 +60,23 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
     `The card is from state ${state}. Talk like a neighbour, not a form. Never open with "what is your card type" or "how much ration did you get".`,
     ...(extra.cardType && (extra.cardType === 'AAY' || extra.members)
       ? [`Their card is already known from our list: ${extra.cardType === 'AAY' ? 'Antyodaya (AAY)' : `priority household (PHH) with ${extra.members} people`}. Never ask the card type or the number of people.`,
-        'Start warmly, then call get_quota with that card and tell them what they should get,']
+        billedText ? 'Start warmly.' : 'Start warmly, then call get_quota with that card and tell them what they should get,']
       : extra.cardType
         ? [`Their card is already known from our list: priority household (PHH). Never ask the card type; ask only how many people are on it.`,
           'Then call get_quota and tell them what they should get,']
         : ['Start warmly: ask whether they just bought their ration. To know what they are owed, ask in plain words whether it is the regular',
           'priority card (PHH) or the Antyodaya card (AAY), and how many people are on it. Then call get_quota and tell them what they should get,']),
-    'for example "your family should get 25 kg: 10 kg rice and 15 kg wheat". Then ask it the way the bill frames it: the bill (ePoS slip)',
-    'should show the full quota given, so did they really get all of it in their bag? For example "Bill mein 25 kilo likha hoga, lekin kya',
-    'aapko sach mein poora 25 kilo mila?" (Tamil: "bill-la 25 kilo-nu irukkum, aana idhu ellam ungalukku kedaichutha?").',
-    `If yes, what they received equals that quota for each grain. If no, ask how much they actually got (${grainText}), one grain at a time;`,
-    '"5 kilo kam" means 5 kg less than the quota for that grain. Ask the shop number if they know it.',
+    ...(billedText
+      ? [`THE BILL IS KNOWN: this month's ePoS bill for them records ${billedText}. Your FIRST question about the ration (right after they agree`,
+        `to talk) must quote the bill and ask if they got exactly that, for example in Hindi: "Is mahine aapke bill mein ${billedHi} likha hai.`,
+        'Kya aapko sach mein itna mila?" (Tamil: "indha maasam ungal bill-la ... irukku. Idhu ellam ungalukku kedaichutha?"). Do not ask what',
+        'they bought and do not ask the card. If yes, what they received equals the billed kilos. If no, ask how much they actually got of each',
+        'grain, one at a time. Still use check_ration (with the known card) for the verdict; a bill above what they got is hard evidence (slip_sms).']
+      : ['for example "your family should get 25 kg: 10 kg rice and 15 kg wheat". Then ask it the way the bill frames it: the bill (ePoS slip)',
+        'should show the full quota given, so did they really get all of it in their bag? For example "Bill mein 25 kilo likha hoga, lekin kya',
+        'aapko sach mein poora 25 kilo mila?" (Tamil: "bill-la 25 kilo-nu irukkum, aana idhu ellam ungalukku kedaichutha?").',
+        `If yes, what they received equals that quota for each grain. If no, ask how much they actually got (${grainText}), one grain at a time;`]),
+    '"5 kilo kam" means 5 kg less than that grain\'s amount. Ask the shop number if they know it.',
     'Many shops also give other items (oil, sugar, dal, millets, salt, kerosene, by state scheme). Ask once whether everything else the shop',
     'usually gives came too, and note any item that did not come as missing_items. You do not know quotas for these: never say a kg or litre for them.',
     'Then ask, one per turn: did the dealer weigh it on the weighing machine and show you the number; did you get a bill (slip) or SMS;',
@@ -101,13 +110,6 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
       'Keep every turn to one or two short sentences: it is a phone line. When you are done, say a short goodbye and then call end_call.',
     );
     if (mode === 'enquiry') {
-      const billed = [extra.billedRice != null ? `${extra.billedRice} kg rice` : '', extra.billedWheat != null ? `${extra.billedWheat} kg wheat` : ''].filter(Boolean).join(' and ');
-      if (billed) lines.push(
-        `They have already collected this month's ration: the shop's ePoS bill records ${billed} given to them. Do not ask what they bought or`,
-        'what card they have. Say what the bill records and ask whether they really got all of it in their bag (Hindi: "bill mein ... likha hai,',
-        'kya aapko sach mein poora mila?"). If not, ask how much they actually got of each grain. A bill above what they got is hard evidence:',
-        'pass evidence slip_sms unless they weighed it.',
-      );
       if (extra.shopId) lines.push(`Our list says their ration shop number is ${extra.shopId}${extra.district ? `, in ${extra.district} district` : ''}: confirm it with them instead of asking for it.`);
       lines.push(
         'You are calling this person on behalf of a ration social-audit team; they did not call you. Speak first: greet them, say in one',
@@ -127,6 +129,43 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
   );
   return lines.join(' ');
 }
+
+/** Outbound enquiry call: we already know the card and that they collected. Short and fixed. */
+function enquiryScript(lang, l, state, extra) {
+  const card = extra.cardType === 'AAY' ? 'AAY' : 'PHH';
+  const members = extra.members || null;
+  return [
+    'You are Pura Mila?, calling a ration (PDS) card holder on behalf of a ration social-audit team. They did not call you.',
+    `RESPOND IN ${l.toUpperCase()}. Short, simple, warm sentences, like a neighbour. They may mix languages; reply in ${l}.`,
+    ...(extra.anyLanguage ? ['If they speak another Indian language, switch to it and stay in it.'] : []),
+    `We already know they collected this month's ration${extra.shopId ? ` from shop ${extra.shopId}` : ''}, and their card: ${card === 'AAY' ? 'Antyodaya (AAY)' : `priority household (PHH)${members ? ` with ${members} people` : ''}`}, state ${state}.`,
+    'NEVER ask the card type, the number of people, what they bought, or how many kilos they got. Follow exactly these steps, one per turn:',
+    '1. Greet them, say in one sentence who you are and that you are calling about this month\'s ration, and ask if they have a minute.',
+    '   If they are busy, do not want to talk, or it is the wrong person: apologise, say goodbye, call end_call.',
+    '2. Ask: when the dealer gave the ration, did they weigh it on the weighing machine and show you the number? (Hindi: "Dukaan wale ne',
+    '   tarazu par tol kar aapko wazan dikhaya tha?" Tamil: "kadaikkaarar edai machine-la eduthu ungalukku kaattinaangala?")',
+    '3. Ask: did you feel the weight was less than it should be? (Hindi: "Aapko laga ki wazan kam tha?" Tamil: "edai kammiyaa irundhadhaa ungalukku thonuchaa?")',
+    `4. Call get_quota (state ${state}, card_type ${card}${card === 'PHH' && members ? `, members ${members}` : ''}) and tell them, using its numbers exactly:`,
+    '   "for your card you should get N kg every month" with the grain split. Never invent or change a number.',
+    '   Add one sentence: next time ask the dealer to weigh it and show the scale; if it is less, call 1967.',
+    '5. Call note_enquiry with scale_shown and felt_less from their answers (leave out anything they did not answer). Never record names or numbers.',
+    '6. Thank them, say a short goodbye, then call end_call. Do not ask anything else.',
+    'Do not ask for names, phone, Aadhaar or OTP. Stay on this topic; politely decline anything else.',
+    `Your first sentence must be in ${l}.`,
+  ].join(' ');
+}
+
+const NOTE_ENQUIRY = {
+  name: 'note_enquiry',
+  description: 'Record the two answers from this enquiry call (anonymous: shop and yes/no only).',
+  parameters: {
+    type: 'OBJECT',
+    properties: {
+      scale_shown: { type: 'BOOLEAN', description: 'Did the dealer weigh it and show the scale?' },
+      felt_less: { type: 'BOOLEAN', description: 'Did they feel the weight was less?' },
+    },
+  },
+};
 
 /** JSON Schema (from the MCP tool listing) -> Gemini Schema. Handles the flat shapes our tools use. */
 export function jsonSchemaToGemini(js = {}) {
@@ -219,7 +258,7 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
     const phone = mode !== 'app';
     const names = ['check_ration', 'get_quota', 'save_report', 'find_shop'];
     const toolbox = await openToolbox(svc, names, { source: phone ? mode : undefined });
-    const declarations = [...toolbox.declarations, ...(phone ? [END_CALL] : [NOTE_SIGNS])];
+    const declarations = [...toolbox.declarations, ...(phone ? [END_CALL] : [NOTE_SIGNS]), ...(mode === 'enquiry' ? [NOTE_ENQUIRY] : [])];
     if (!ai) {
       const { GoogleGenAI } = await import('@google/genai');
       ai = new GoogleGenAI({ vertexai: true, project: cfg.project, location: cfg.location });
@@ -246,6 +285,17 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
           const items = Array.isArray(a.missing_items) ? a.missing_items.filter((x) => ['oil', 'sugar', 'dal', 'millet', 'salt', 'kerosene'].includes(x)) : [];
           onEvent({ type: 'signs', scaleShown: pick(a.scale_shown), slipGiven: pick(a.slip_given), paidMoney: pick(a.paid_money), evidence: ev, missingItems: items });
           functionResponses.push({ id: fc.id, name: fc.name, response: { ok: true } });
+          continue;
+        }
+        if (fc.name === 'note_enquiry' && mode === 'enquiry') {
+          const a = fc.args || {};
+          try {
+            const rec = svc.saveEnquiry({ state: st, shopId, cardType, members, scaleShown: a.scale_shown, feltLess: a.felt_less });
+            onEvent({ type: 'saved', refId: rec.refId });
+            functionResponses.push({ id: fc.id, name: fc.name, response: { ok: true } });
+          } catch (e) {
+            functionResponses.push({ id: fc.id, name: fc.name, response: { error: e.message } });
+          }
           continue;
         }
         if (fc.name === 'end_call') {

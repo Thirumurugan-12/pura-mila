@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ALLOWED_FIELDS = ['id', 'refId', 'ts', 'month', 'state', 'shopId', 'cardType', 'members', 'entitledTotal', 'receivedTotal', 'shortTotal', 'status', 'demo', 'demoV', 'evidence', 'source', 'scaleShown', 'slipGiven', 'paidMoney', 'missingItems'];
+const ALLOWED_FIELDS = ['id', 'refId', 'ts', 'month', 'state', 'shopId', 'cardType', 'members', 'entitledTotal', 'receivedTotal', 'shortTotal', 'status', 'demo', 'demoV', 'evidence', 'source', 'scaleShown', 'slipGiven', 'paidMoney', 'missingItems', 'kind', 'feltLess'];
 
 /** Keep only whitelisted, non-identifying fields. */
 export function anonymise(rec) {

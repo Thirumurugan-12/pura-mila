@@ -129,12 +129,30 @@ test('weighed: measured reports are summarised apart for officers', () => {
   assert.deepEqual(s.weighed, { reports: 3, shortReports: 2, avgShortKg: 3 });
 });
 
-test('calls: known card and billed kilos mean Gemini never asks the card or what they bought', () => {
-  const sys = systemInstruction('hi', 'UP', ['rice', 'wheat'], 'enquiry', { cardType: 'PHH', members: 5, billedRice: 10, billedWheat: 15 });
-  assert.match(sys, /priority household \(PHH\) with 5 people\. Never ask the card type or the number of people/);
-  assert.match(sys, /ePoS bill records 10 kg rice and 15 kg wheat/);
-  assert.match(sys, /Do not ask what they bought/);
+test('Talk live: a known card is never asked', () => {
   const app = systemInstruction('hi', 'UP', ['rice', 'wheat'], 'app', { cardType: 'AAY' });
   assert.match(app, /Antyodaya \(AAY\)\. Never ask the card type/);
   assert.match(systemInstruction('hi', 'UP'), /regular/);
+});
+
+test('enquiry call: fixed short script, answers counted apart on the board', async () => {
+  const sys = systemInstruction('hi', 'UP', ['rice', 'wheat'], 'enquiry', { cardType: 'PHH', members: 5, shopId: '214' });
+  assert.match(sys, /NEVER ask the card type/);
+  assert.match(sys, /weighing machine and show you the number/);
+  assert.match(sys, /feel the weight was less/);
+  assert.match(sys, /call end_call/);
+  const { createServices } = await import('../server/services.js');
+  const { createStore } = await import('../server/store.js');
+  const fs = await import('node:fs'); const os = await import('node:os'); const path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-enq-'));
+  const store = createStore(dir);
+  const ent = JSON.parse(fs.readFileSync(new URL('../data/entitlements.json', import.meta.url)));
+  const svc = createServices({ ent, store });
+  svc.saveEnquiry({ state: 'UP', shopId: '999', cardType: 'PHH', members: 5, scaleShown: false, feltLess: true });
+  svc.saveEnquiry({ state: 'UP', shopId: '999', scaleShown: true, feltLess: false });
+  const { summariseShops } = await import('../server/summary.js');
+  const shop = summariseShops(store.list(), { state: 'UP' }).find((s) => s.shopId === '999');
+  assert.deepEqual(shop.calls, { answered: 2, feltLess: 1, noScale: 1 });
+  assert.equal(shop.reports, 0, 'call answers have no kilos and are not kg reports');
+  assert.equal(shop.enquiryConfirmed, 1);
 });

@@ -56,8 +56,17 @@ export function summariseShops(reports, { state, month }) {
     if (state && r.state !== state) continue;
     if (month && r.month !== month) continue;
     const id = r.shopId || 'unknown';
-    if (!byShop.has(id)) byShop.set(id, { shopId: id, state: r.state, reports: 0, shortReports: 0, totalShortKg: 0, demo: false, hard: 0, enqShort: 0, enq: 0, days: new Set(), minS: Infinity, maxS: 0, sg: { answered: 0, warned: 0, noScale: 0, noSlip: 0, paid: 0 }, missing: {}, wN: 0, wShort: 0, wShortN: 0 });
+    if (!byShop.has(id)) byShop.set(id, { shopId: id, state: r.state, reports: 0, shortReports: 0, totalShortKg: 0, demo: false, hard: 0, enqShort: 0, enq: 0, days: new Set(), minS: Infinity, maxS: 0, sg: { answered: 0, warned: 0, noScale: 0, noSlip: 0, paid: 0 }, missing: {}, wN: 0, wShort: 0, wShortN: 0, calls: { answered: 0, feltLess: 0, noScale: 0 } });
     const s = byShop.get(id);
+    if (r.kind === 'enquiry') {
+      // Call answers have no kilos: count them apart, never in the kg figures.
+      s.calls.answered++;
+      if (r.feltLess === true) { s.calls.feltLess++; s.enqShort++; }
+      if (r.scaleShown === false) s.calls.noScale++;
+      s.enq++;
+      if (r.demo) s.demo = true;
+      continue;
+    }
     s.reports++;
     if (typeof r.ts === 'string') s.days.add(r.ts.slice(0, 10));
     if (r.source === 'enquiry') s.enq++;
@@ -99,6 +108,7 @@ export function summariseShops(reports, { state, month }) {
     demo: s.demo,
     hardEvidence: s.hard,
     enquiryCalls: s.enq,
+    calls: s.calls,
     enquiryConfirmed: s.enqShort,
     days: s.days.size,
     signs: s.sg,

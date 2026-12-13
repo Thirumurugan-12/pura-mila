@@ -286,6 +286,7 @@ export const STR = {
   call_shop: { hi: 'दुकान नंबर', en: 'Shop number', ta: 'கடை எண்' },
   call_card: { hi: 'कार्ड', en: 'Card type', ta: 'அட்டை வகை' },
   call_members: { hi: 'कार्ड पर लोग', en: 'People on the card', ta: 'அட்டையில் உள்ளவர்கள்' },
+  n_callans: { hi: 'कॉल: {n} परिवारों से बात · {f} को वज़न कम लगा · {s} को तराज़ू नहीं दिखाया', en: 'Calls: {n} answered · {f} felt it was less · {s} scale not shown', ta: 'அழைப்புகள்: {n} பேர் பதில் · {f} பேருக்கு எடை குறைவு · {s} பேருக்கு தராசு காட்டவில்லை' },
   n_missing: { hi: 'नहीं मिला: {list} परिवार', en: 'Not given: {list} families', ta: 'கிடைக்கவில்லை: {list} குடும்பங்கள்' },
   item_oil: { hi: 'तेल', en: 'oil', ta: 'எண்ணெய்' },
   item_sugar: { hi: 'चीनी', en: 'sugar', ta: 'சர்க்கரை' },

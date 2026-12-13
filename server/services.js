@@ -92,6 +92,27 @@ export function createServices({ ent, store, env = process.env, shopIndex = crea
     });
   }
 
+  /** An enquiry call's answers: shop and two yes/no, no kilos and nothing about the person. */
+  function saveEnquiry({ state, shopId, cardType, members, scaleShown, feltLess, month } = {}) {
+    const st = String(state || '').toUpperCase();
+    if (!ent.states[st]) throw new ValidationError(`Unknown state "${state}"`, 'state');
+    const m = month || new Date().toISOString().slice(0, 7);
+    return store.add({
+      id: randomUUID(),
+      refId: makeRefId(st, m),
+      ts: new Date().toISOString(),
+      month: m,
+      state: st,
+      shopId: shopId ? String(shopId).toUpperCase() : null,
+      ...(cardType === 'PHH' || cardType === 'AAY' ? { cardType } : {}),
+      ...(Number.isInteger(members) ? { members } : {}),
+      kind: 'enquiry',
+      source: 'enquiry',
+      ...(typeof scaleShown === 'boolean' ? { scaleShown } : {}),
+      ...(typeof feltLess === 'boolean' ? { feltLess } : {}),
+    });
+  }
+
   /** The officer board for a state and month (shops with fewer than 5 reports are only counted). */
   function board({ state = null, month } = {}) {
     const st = state ? String(state).toUpperCase() : null;
@@ -144,5 +165,5 @@ export function createServices({ ent, store, env = process.env, shopIndex = crea
     return r;
   }
 
-  return { ent, officerKey, keyOk, readMonth, readShopId, runCheck, saveReport, board, quota, findShops, shopStates: () => shopIndex.available() };
+  return { ent, officerKey, keyOk, readMonth, readShopId, runCheck, saveReport, saveEnquiry, board, quota, findShops, shopStates: () => shopIndex.available() };
 }
