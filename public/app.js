@@ -846,10 +846,15 @@ function liveStatus(st) {
   const el = $('#liveState');
   el.className = `live-state${st === 'speaking' ? ' is-speaking' : ''}${st === 'error' ? ' is-error' : ''}`;
   el.innerHTML = bi(st === 'error' ? 'live_error' : `live_${st}`);
-  // After the verdict has been spoken, end the call so it does not keep listening (and billing).
+  // End so it does not keep listening (and billing): after the verdict when nothing is short; after the
+  // report is saved; or, once the shop questions are done, after 12 s of silence (she did not want to share).
+  if (st === 'speaking') clearTimeout(LIVE.endTimer);
   if (st === 'listening' && LIVE.gotResult) {
-    clearTimeout(LIVE.endTimer);
-    LIVE.endTimer = setTimeout(() => stopLive(), 1500);
+    const done = S.lastCheck?.status !== 'SHORT' || LIVE.saved;
+    if (done || LIVE.gotSigns) {
+      clearTimeout(LIVE.endTimer);
+      LIVE.endTimer = setTimeout(() => stopLive(), done ? 1500 : 12000);
+    }
   }
   if (st === 'ended' || st === 'error') LIVE.session = null;
 }
@@ -871,7 +876,7 @@ async function runLive() {
   cancelFlow(); endDemo(); cancelSpeech();
   if (LIVE.session) return;
   $('#liveLog').innerHTML = '';
-  Object.assign(LIVE, { role: null, bubble: null, gotResult: false });
+  Object.assign(LIVE, { role: null, bubble: null, gotResult: false, gotSigns: false, saved: false });
   S.saved = false;
   S.evidence = null;
   resetSigns();
@@ -890,6 +895,20 @@ async function runLive() {
         if (input.state && input.state !== S.state) setState(input.state, { auto: false });
         renderResult(check);
         show('result');
+      },
+      onSigns: (m) => {
+        LIVE.gotSigns = true;
+        for (const k of SIGN_KEYS) S.signs[k] = typeof m[k] === 'boolean' ? m[k] : null;
+        S.evidence = m.evidence || null;
+        openSlip();
+        $('#signs')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      },
+      onSaved: (m) => {
+        LIVE.saved = true;
+        S.saved = true;
+        S.savedRef = m.refId || '';
+        openSlip();
+        $('#savedMsg')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       },
     });
   } catch {

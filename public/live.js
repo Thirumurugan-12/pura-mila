@@ -46,7 +46,7 @@ export const liveSupported = () =>
  * Starts a live session. Callbacks: onStatus(state) with 'connecting'|'listening'|'speaking'|'ended'|'error',
  * onHeard(text), onSaid(text), onResult({check, input}). Returns { stop }.
  */
-export async function startLive({ lang, state, onStatus, onHeard, onSaid, onResult }) {
+export async function startLive({ lang, state, onStatus, onHeard, onSaid, onResult, onSigns = () => {}, onSaved = () => {} }) {
   onStatus('connecting');
   const mic = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -107,6 +107,8 @@ export async function startLive({ lang, state, onStatus, onHeard, onSaid, onResu
     else if (m.type === 'said') onSaid(m.text);
     else if (m.type === 'interrupted') stopPlayback();
     else if (m.type === 'result') onResult(m);
+    else if (m.type === 'signs') onSigns(m);
+    else if (m.type === 'saved') onSaved(m);
     else if (m.type === 'error') { onStatus('error'); stop(); }
     else if (m.type === 'end') stop();
   };

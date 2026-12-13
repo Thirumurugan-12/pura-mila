@@ -62,7 +62,17 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
     'Never work out an entitlement, shortfall or rupee amount yourself. After check_ration returns, say its "say" text',
   ];
   if (mode === 'app') {
-    lines.push('in the person\'s language, then offer that the complaint slip is on their screen with the words to say on the 1967 helpline.');
+    lines.push(
+      'in the person\'s language. If the status is SHORT, then ask three quick yes/no questions, one at a time: did the dealer weigh it',
+      'on the scale and show you the number; did you get a slip or SMS; did you have to pay anything. Then ask once how they know the',
+      'amount: weighed it (at home, a kirana shop or a village scale), the slip or SMS shows more, the dealer said so, they counted, or not sure.',
+      'Ask each of these four questions as its own turn and wait for the answer before the next. After the fourth answer, call note_signs',
+      'with their answers (leave out any they skip; never press), and say the complaint slip is on their screen with the words for the 1967',
+      'helpline. Then, as its own turn, ask only: do they want to add an anonymous report (no name, no phone number) so officials can see which',
+      'shops give less? Wait for the answer. Only a clear yes to THAT question (haan, yes, aamaam, save it) is consent; an answer to any other',
+      'question never is. Only then call save_report with consent true and the same answers (scale_shown, slip_given, paid_money, evidence),',
+      'then say it is saved and goodbye. If they say no or are unsure, do not save; say goodbye. If the status is not SHORT, just say the slip is on screen.',
+    );
   } else {
     lines.push(
       'in the person\'s language. This is a phone call with no screen: then read the ref_id slowly, character by character,',
@@ -110,6 +120,21 @@ export function jsonSchemaToGemini(js = {}) {
   if (type === 'array' && js.items) out.items = jsonSchemaToGemini(js.items);
   return out;
 }
+
+// Talk live in the app: what she saw at the shop, sent to her screen (not saved: she taps Save herself).
+const NOTE_SIGNS = {
+  name: 'note_signs',
+  description: 'Put the person\'s answers about the shop visit on their screen, after asking them. Leave out anything they skipped.',
+  parameters: {
+    type: 'OBJECT',
+    properties: {
+      scale_shown: { type: 'BOOLEAN', description: 'Did the dealer weigh it on the scale and show the number?' },
+      slip_given: { type: 'BOOLEAN', description: 'Did they get an ePoS slip or SMS?' },
+      paid_money: { type: 'BOOLEAN', description: 'Did they have to pay anything?' },
+      evidence: { type: 'STRING', enum: ['weighed', 'slip_sms', 'dealer_said', 'counted', 'unsure'], description: 'How they know the amount' },
+    },
+  },
+};
 
 // Call control, not a rules tool: only the phone bridges offer it.
 const END_CALL = {
@@ -168,9 +193,9 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
     const toolLang = RULE_LANGS.includes(lang) ? lang : 'en';
     const st = ent.states[String(state || '').toUpperCase()] ? String(state).toUpperCase() : Object.keys(ent.states)[0];
     const phone = mode !== 'app';
-    const names = phone ? ['check_ration', 'get_quota', 'save_report', 'find_shop'] : ['check_ration', 'get_quota', 'find_shop'];
+    const names = ['check_ration', 'get_quota', 'save_report', 'find_shop'];
     const toolbox = await openToolbox(svc, names, { source: phone ? mode : undefined });
-    const declarations = [...toolbox.declarations, ...(phone ? [END_CALL] : [])];
+    const declarations = [...toolbox.declarations, ...(phone ? [END_CALL] : [NOTE_SIGNS])];
     if (!ai) {
       const { GoogleGenAI } = await import('@google/genai');
       ai = new GoogleGenAI({ vertexai: true, project: cfg.project, location: cfg.location });
@@ -190,6 +215,14 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
     async function answerTools(calls) {
       const functionResponses = [];
       for (const fc of calls) {
+        if (fc.name === 'note_signs' && !phone) {
+          const a = fc.args || {};
+          const pick = (v) => (typeof v === 'boolean' ? v : undefined);
+          const ev = ['weighed', 'slip_sms', 'dealer_said', 'counted', 'unsure'].includes(a.evidence) ? a.evidence : undefined;
+          onEvent({ type: 'signs', scaleShown: pick(a.scale_shown), slipGiven: pick(a.slip_given), paidMoney: pick(a.paid_money), evidence: ev });
+          functionResponses.push({ id: fc.id, name: fc.name, response: { ok: true } });
+          continue;
+        }
         if (fc.name === 'end_call') {
           functionResponses.push({ id: fc.id, name: fc.name, response: { ok: true } });
           onEvent({ type: 'end_call' });
