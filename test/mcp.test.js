@@ -36,7 +36,7 @@ test('mcp: lists the rules tools and checks a receipt with the same rules as /ap
     const client = await connect(base);
     try {
       const { tools } = await client.listTools();
-      assert.deepEqual(tools.map((t) => t.name).sort(), ['check_ration', 'get_quota', 'save_report', 'shop_board']);
+      assert.deepEqual(tools.map((t) => t.name).sort(), ['check_ration', 'find_shop', 'get_quota', 'save_report', 'shop_board']);
       const res = await client.callTool({ name: 'check_ration', arguments: { state: 'UP', card_type: 'PHH', members: 5, rice_kg: 8, wheat_kg: 12, shop_id: '214', language: 'en' } });
       const sc = res.structuredContent;
       const E = expectedEntitlement('UP', 'PHH', 5);

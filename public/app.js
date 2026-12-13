@@ -427,6 +427,36 @@ function chipDefs() {
     { key: 'shopId', icon: ICON.shop, label: 'f_shop', value: f.shopId || null, optional: true },
   ];
 }
+function renderShopNear() {
+  const box = $('#shopNear');
+  if (!box) return;
+  // Nearest-shop search needs coordinates, which the IMPDS list has for UP and Tamil Nadu.
+  const can = 'geolocation' in navigator && (S.shopLookup || []).some((s) => s === 'UP' || s === 'TN');
+  box.hidden = !can || Boolean(F().shopId) || !$('#chips').children.length;
+  if (box.hidden) $('#shopNearList').innerHTML = '';
+}
+
+async function findShopsNear() {
+  const list = $('#shopNearList');
+  list.innerHTML = `<p class="shop-near-msg">${bi('near_wait')}</p>`;
+  let pos;
+  try {
+    pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }));
+  } catch {
+    list.innerHTML = `<p class="shop-near-msg">${bi('near_denied')}</p>`;
+    return;
+  }
+  const { latitude: lat, longitude: lon } = pos.coords;
+  let data = null;
+  try { data = await api(`/api/shops/find?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=5`); } catch { data = null; }
+  const shops = (data && data.shops) || [];
+  if (!shops.length) { list.innerHTML = `<p class="shop-near-msg">${bi('near_none')}</p>`; return; }
+  list.innerHTML = `<p class="shop-near-msg">${bi('near_pick')}</p>` + shops.map((s) => `
+    <button type="button" class="shop-near-item" role="listitem" data-shop="${esc(s.shopId)}">
+      <b>${esc(s.shopId)}</b><span>${esc(s.village)}${s.tehsil && s.tehsil !== s.village ? `, ${esc(s.tehsil)}` : ''} · ${esc(t('near_km', { d: s.distanceKm }))}</span>
+    </button>`).join('') + `<p class="shop-near-src">${esc(t('near_src'))}</p>`;
+}
+
 function renderChips() {
   const editable = $('#chips').classList.contains('editable');
   $('#chips').innerHTML = chipDefs().map((c) => {
@@ -440,6 +470,7 @@ function renderChips() {
       ? `<button type="button" class="${cls}" data-edit="${c.key}" aria-label="${esc(t(c.label))}: ${esc(val)}. ${esc(t('change'))}">${inner}${ICON.pencil}</button>`
       : `<div class="${cls}">${inner}</div>`;
   }).join('');
+  renderShopNear();
 }
 
 function readback() {
@@ -964,6 +995,7 @@ async function init() {
   api('/api/config').then((cfg) => {
     if (cfg && Array.isArray(cfg.states) && cfg.states.length) {
       S.states = cfg.states;
+      S.shopLookup = Array.isArray(cfg.shopLookup) ? cfg.shopLookup : [];
       if (!S.states.some((s) => s.code === S.state)) S.state = S.states[0].code;
       renderStates();
     }
@@ -1004,6 +1036,13 @@ async function init() {
   });
   $('#typeBtn').addEventListener('click', () => { endDemo(); runFlow({ mode: 'type' }); });
   $('#liveBtn').addEventListener('click', runLive);
+  $('#shopNearBtn').addEventListener('click', findShopsNear);
+  $('#shopNearList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-shop]');
+    if (!b) return;
+    F().shopId = b.dataset.shop;
+    renderChips();
+  });
   $('#liveStop').addEventListener('click', () => { stopLive(); show('home'); });
   $('#demoBtn').addEventListener('click', () => runDemo(getLang() === 'ta' ? 3 : 2));
   for (const b of $$('[data-demo]')) b.addEventListener('click', () => runDemo(Number(b.dataset.demo)));

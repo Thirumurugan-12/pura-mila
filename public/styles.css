@@ -628,3 +628,13 @@ th[aria-sort="ascending"] .sort-btn svg { transform: rotate(180deg); }
 .st-failed, .st-error, .st-busy, .st-no-answer, .st-canceled { color: var(--red); }
 .st-in-progress, .st-ringing, .st-initiated, .st-queued { color: var(--amber-ink); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 18px; }
+.shop-near { margin-top: 12px; display: grid; gap: 10px; }
+.shop-near[hidden] { display: none; }
+.shop-near .btn { justify-self: start; }
+.shop-near-list { display: grid; gap: 8px; }
+.shop-near-msg { margin: 0; color: var(--ink-2); }
+.shop-near-item { display: grid; gap: 2px; text-align: left; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--green-line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.shop-near-item:hover { border-color: var(--green); background: var(--green-soft); }
+.shop-near-item b { font-size: 18px; color: var(--green-ink); }
+.shop-near-item span { font-size: 15px; color: var(--ink-2); }
+.shop-near-src { margin: 0; font-size: 13px; color: var(--muted); }

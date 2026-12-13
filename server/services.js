@@ -4,8 +4,9 @@ import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { checkReceipt, computeEntitlement, ValidationError } from './rules.js';
 import { speechFor, buildSlip, moneyText, SPLIT_NOTE, currentMonth, isMonth, makeRefId, REF_ID_RE } from './slip.js';
 import { boardSummary } from './summary.js';
+import { createShopIndex } from './shops.js';
 
-export function createServices({ ent, store, env = process.env }) {
+export function createServices({ ent, store, env = process.env, shopIndex = createShopIndex() }) {
   // With OFFICER_KEY set, only officials holding the key can read the shop board or place calls.
   const officerKey = (env.OFFICER_KEY || '').trim();
   const keyOk = (given) => {
@@ -111,5 +112,21 @@ export function createServices({ ent, store, env = process.env }) {
     };
   }
 
-  return { ent, officerKey, keyOk, readMonth, readShopId, runCheck, saveReport, board, quota };
+  /** Ration shops near a point, or by district and village/area name (public IMPDS list, no dealer names). */
+  function findShops({ state, district, place, lat, lon, limit = 5 }) {
+    const st = state ? String(state).toUpperCase() : null;
+    if (st && !ent.states[st]) throw new ValidationError(`Unknown state "${state}"`, 'state');
+    const n = Math.min(10, Math.max(1, Number(limit) || 5));
+    if (lat != null && lon != null && lat !== '' && lon !== '') {
+      const r = shopIndex.near({ lat, lon, state: st, limit: n });
+      if (r.error) throw new ValidationError(r.error, r.field);
+      return r;
+    }
+    if (!st) throw new ValidationError('Give a state, or lat and lon', 'state');
+    const r = shopIndex.find({ state: st, district: district || '', place: place || '', limit: n });
+    if (r.error) throw new ValidationError(r.error, r.field);
+    return r;
+  }
+
+  return { ent, officerKey, keyOk, readMonth, readShopId, runCheck, saveReport, board, quota, findShops, shopStates: () => shopIndex.available() };
 }

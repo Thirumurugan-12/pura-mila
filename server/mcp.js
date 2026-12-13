@@ -107,6 +107,30 @@ export function createMcpServer(svc, { allow = { board: true, save: true } } = {
     }
   });
 
+  server.registerTool('find_shop', {
+    title: 'Find a ration shop',
+    description:
+      'Finds fair price (ration) shops and their shop numbers, from the IMPDS list (June 2024). Give lat and lon for the nearest shops, ' +
+      'or a state with the district and the village or area name, written in English letters. In big cities shops are listed by town only, ' +
+      'so the name search works best for villages.',
+    inputSchema: {
+      state: z.enum(states).optional().describe('State code (needed unless lat and lon are given)'),
+      district: z.string().max(60).optional().describe('District name in English letters, e.g. Patna, Thanjavur'),
+      place: z.string().max(60).optional().describe('Village, block or area name in English letters'),
+      lat: z.number().min(6).max(37).optional().describe('Latitude, for nearest shops'),
+      lon: z.number().min(68).max(98).optional().describe('Longitude, for nearest shops'),
+    },
+    annotations: { readOnlyHint: true, idempotentHint: true },
+  }, async (args) => {
+    try {
+      const r = svc.findShops({ ...args, limit: 5 });
+      return json({ ...r, shops: r.shops.map((s) => ({ shop_id: s.shopId, village: s.village, tehsil: s.tehsil, district: s.district, ...(s.distanceKm != null ? { distance_km: s.distanceKm } : {}) })) });
+    } catch (err) {
+      if (err instanceof ValidationError) return json({ error: err.message, field: err.field }, true);
+      throw err;
+    }
+  });
+
   if (allow.board) {
     server.registerTool('shop_board', {
       title: 'Shop transparency board',

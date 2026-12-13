@@ -80,6 +80,8 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
     }
   }
   lines.push(
+    'The shop number is optional. If they want to give it but do not know it, ask their district and village or area, call find_shop',
+    '(names in English letters), and read back up to three matches as "shop <number> in <village>" so they can pick one. Never guess a shop number.',
     'If a tool returns an error, ask again only for the field it names. Do not ask for names, phone, Aadhaar or OTP.',
     `Your first sentence must be in ${l}.`,
     'Stay on this topic; politely decline anything else.',
@@ -160,7 +162,7 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
     const toolLang = RULE_LANGS.includes(lang) ? lang : 'en';
     const st = ent.states[String(state || '').toUpperCase()] ? String(state).toUpperCase() : Object.keys(ent.states)[0];
     const phone = mode !== 'app';
-    const names = phone ? ['check_ration', 'save_report'] : ['check_ration'];
+    const names = phone ? ['check_ration', 'save_report', 'find_shop'] : ['check_ration', 'find_shop'];
     const toolbox = await openToolbox(svc, names);
     const declarations = [...toolbox.declarations, ...(phone ? [END_CALL] : [])];
     if (!ai) {

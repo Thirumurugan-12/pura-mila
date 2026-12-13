@@ -102,6 +102,7 @@ export function createApp({ entitlements, store, env = process.env, fetchImpl, l
       commodities: ent.commodities,
       cardTypes: CARD_TYPES,
       languages: LANGUAGES,
+      shopLookup: svc.shopStates(),
       liveLanguages: core ? Object.entries(LIVE_LANGS).map(([code, l]) => ({ code, name: l.name, native: l.native })) : [],
       valueRsPerKg: ent.valueRsPerKg ?? null,
       currentMonth: currentMonth(),
@@ -128,6 +129,13 @@ export function createApp({ entitlements, store, env = process.env, fetchImpl, l
   api.post('/reports', (req, res) => {
     const rec = svc.saveReport(req.body || {});
     res.status(201).json({ refId: rec.refId, status: rec.status });
+  });
+
+  // Find a ration shop: ?lat=&lon= (nearest) or ?state=&district=&place=. Public data, no dealer names.
+  api.get('/shops/find', (req, res) => {
+    const q = req.query;
+    res.set('Cache-Control', 'no-store');
+    res.json(svc.findShops({ state: q.state, district: q.district, place: q.place, lat: q.lat, lon: q.lon, limit: q.limit }));
   });
 
   api.get('/shops/summary', (req, res) => {

@@ -39,6 +39,14 @@ Defaults: model `gemini-3.8-live`, region `asia-south1` (override with `GEMINI_L
 
 Every number still comes from `data/entitlements.json`; no tool asks for or stores names or phone numbers. `save_report` needs `consent: true`.
 
+**Find my ration shop.** `data/fps/` holds the IMPDS fair price shop list for UP (79,571 shops), Bihar (52,145) and Tamil Nadu (34,793): shop code, village, tehsil, district and coordinates, with dealer names removed (`scripts/build-fps.py`). Source: IMPDS, Dept. of Food & Public Distribution, as archived in June 2024 by [DigitalIndiaArchiver/FPS_Shops](https://github.com/DigitalIndiaArchiver/FPS_Shops), so some shops may have changed.
+
+- In the app, "Find shops near me" lists the 5 nearest shops (UP and Tamil Nadu have coordinates; Bihar's list does not).
+- In Talk live and on calls, Gemini can call the `find_shop` tool with the district and village and read the matches back.
+- API: `GET /api/shops/find?lat=&lon=` or `?state=&district=&place=`.
+
+Names are matched despite spelling differences (Kalapaani/Kalapani, Tanjavur/Thanjavur). In cities, shops are listed by town only, so use "near me" there.
+
 **Optional: phone line (Twilio).** For families without a smartphone or data. With Talk live on, set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` and `PUBLIC_BASE_URL` (an https tunnel to this server, e.g. `ngrok http 3000`), then set the Twilio number's voice webhook to `PUBLIC_BASE_URL/twilio/voice` (POST).
 
 - **They call us:** the caller presses 1 (Uttar Pradesh), 2 (Bihar) or 3 (Tamil Nadu) and talks to Gemini Live. With no screen, it reads out the complaint reference and, if they agree, saves an anonymous report.
