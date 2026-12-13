@@ -283,6 +283,68 @@ export const STR = {
     en: 'This board is for officials only. Enter your key.',
     ta: 'இந்தப் பலகை அதிகாரிகளுக்கு மட்டும். உங்கள் விசையை உள்ளிடவும்.',
   },
+  adm_title: { hi: 'क्षेत्र के अनुसार पूछताछ कॉल', en: 'Enquiry calls by region', ta: 'பகுதி வாரியான விசாரணை அழைப்புகள்' },
+  adm_sub: { hi: 'पूछताछ कॉल', en: 'Enquiry calls', ta: 'விசாரணை அழைப்புகள்' },
+  adm_lead: { hi: 'कॉल के लिए हाँ कहने वाले परिवारों की सूची लोड करें, क्षेत्र या चिह्नित दुकान चुनें, और पूरा मिला उनकी भाषा में कॉल करके पूछेगा कि पूरा राशन मिला या नहीं।', en: 'Load the families who agreed to be called, pick a region or a flagged shop, and Pura Mila calls them in their language to ask whether they got their full ration.', ta: 'அழைப்புக்குச் சம்மதித்த குடும்பங்களை ஏற்றி, ஒரு பகுதி அல்லது கொடியிடப்பட்ட கடையைத் தேர்ந்தெடுங்கள்; பூரா மிலா அவர்கள் மொழியில் அழைத்து முழு ரேஷன் கிடைத்ததா என்று கேட்கும்.' },
+  adm_privacy_b: { hi: 'फ़ोन नंबर सिर्फ़ इसी ब्राउज़र टैब में रहते हैं।', en: 'Phone numbers stay in this browser tab.', ta: 'தொலைபேசி எண்கள் இந்த உலாவி தாவலில் மட்டுமே இருக்கும்.' },
+  adm_privacy: { hi: 'सूची सर्वर पर न भेजी जाती है, न सेव होती है; टैब बंद करते ही मिट जाती है। सिर्फ़ उन्हीं परिवारों को कॉल करें जिन्होंने हाँ कहा है।', en: 'The list is never uploaded or stored on the server; closing the tab clears it. Call only families who agreed to be called.', ta: 'பட்டியல் சேவையகத்தில் பதிவேற்றப்படுவதோ சேமிக்கப்படுவதோ இல்லை; தாவலை மூடினால் அழியும். சம்மதித்த குடும்பங்களை மட்டும் அழைக்கவும்.' },
+  adm_key: { hi: 'अधिकारी कुंजी', en: 'Officer key', ta: 'அதிகாரி விசை' },
+  adm_open: { hi: 'खोलें', en: 'Open', ta: 'திற' },
+  adm_key_needed: { hi: 'कॉल करने के लिए अधिकारी कुंजी डालें।', en: 'Enter the officer key to place calls.', ta: 'அழைக்க அதிகாரி விசையை உள்ளிடவும்.' },
+  adm_key_wrong: { hi: 'यह कुंजी सही नहीं है।', en: 'That key did not work.', ta: 'இந்த விசை சரியில்லை.' },
+  adm_step1: { hi: '1. परिवारों की सूची', en: '1. Families to call', ta: '1. அழைக்க வேண்டிய குடும்பங்கள்' },
+  adm_csv_help: { hi: 'हेडर वाली CSV: phone,state,district,shop,language. राज्य UP, BR या TN; भाषा का कोड जैसे hi, ta, te, kn, bn (खाली: राज्य की भाषा)।', en: 'A CSV with a header row: phone,state,district,shop,language. State is UP, BR or TN; language is a code such as hi, ta, te, kn, bn (empty: the state\'s language).', ta: 'தலைப்பு வரிசையுடன் CSV: phone,state,district,shop,language. மாநிலம் UP, BR அல்லது TN; மொழி குறியீடு hi, ta, te, kn, bn போல (காலி: மாநில மொழி).' },
+  adm_sample: { hi: 'नमूना डाउनलोड करें', en: 'Download a sample', ta: 'மாதிரியைப் பதிவிறக்கவும்' },
+  adm_upload: { hi: 'CSV अपलोड करें', en: 'Upload CSV', ta: 'CSV பதிவேற்றவும்' },
+  adm_paste: { hi: '…या पंक्तियाँ चिपकाएँ', en: '…or paste rows', ta: '…அல்லது வரிகளை ஒட்டவும்' },
+  adm_load: { hi: 'सूची लोड करें', en: 'Load list', ta: 'பட்டியலை ஏற்று' },
+  adm_clear: { hi: 'साफ़ करें', en: 'Clear', ta: 'அழி' },
+  adm_loaded: { hi: '{n} परिवार लोड हुए।', en: 'Loaded {n} families.', ta: '{n} குடும்பங்கள் ஏற்றப்பட்டன.' },
+  adm_skipped: { hi: ' गलत फ़ोन नंबर या राज्य वाली {n} पंक्तियाँ छोड़ी गईं।', en: ' Skipped {n} rows with a bad phone number or state.', ta: ' தவறான எண் அல்லது மாநிலம் கொண்ட {n} வரிகள் தவிர்க்கப்பட்டன.' },
+  adm_none: { hi: 'कोई सही पंक्ति नहीं। फ़ोन नंबर (+91…) और राज्य कोड जाँचें।', en: 'No usable rows. Check the phone numbers (+91…) and the state codes.', ta: 'சரியான வரிகள் இல்லை. எண்களையும் (+91…) மாநில குறியீடுகளையும் சரிபார்க்கவும்.' },
+  adm_step2: { hi: '2. क्षेत्र चुनें', en: '2. Pick a region', ta: '2. பகுதியைத் தேர்ந்தெடுக்கவும்' },
+  adm_district: { hi: 'ज़िला', en: 'District', ta: 'மாவட்டம்' },
+  adm_shop: { hi: 'दुकान', en: 'Shop', ta: 'கடை' },
+  adm_flag: { hi: 'बोर्ड का निशान', en: 'Board flag', ta: 'பலகைக் கொடி' },
+  adm_any_shop: { hi: 'कोई भी दुकान', en: 'Any shop', ta: 'எந்தக் கடையும்' },
+  adm_red: { hi: 'सिर्फ़ लाल दुकानें', en: 'Red shops only', ta: 'சிவப்புக் கடைகள் மட்டும்' },
+  adm_redamber: { hi: 'लाल या पीली दुकानें', en: 'Red or amber shops', ta: 'சிவப்பு அல்லது மஞ்சள் கடைகள்' },
+  adm_all_states: { hi: 'सभी राज्य', en: 'All states', ta: 'அனைத்து மாநிலங்கள்' },
+  adm_all_districts: { hi: 'सभी ज़िले', en: 'All districts', ta: 'அனைத்து மாவட்டங்கள்' },
+  adm_all_shops: { hi: 'सभी दुकानें', en: 'All shops', ta: 'அனைத்துக் கடைகள்' },
+  adm_phone: { hi: 'फ़ोन', en: 'Phone', ta: 'தொலைபேசி' },
+  adm_region: { hi: 'क्षेत्र', en: 'Region', ta: 'பகுதி' },
+  adm_lang: { hi: 'भाषा', en: 'Language', ta: 'மொழி' },
+  adm_call: { hi: 'कॉल', en: 'Call', ta: 'அழைப்பு' },
+  adm_select_all: { hi: 'दिख रहे सभी चुनें', en: 'Select all shown', ta: 'காட்டப்பட்ட அனைத்தையும் தேர்ந்தெடு' },
+  adm_no_match: { hi: 'इस क्षेत्र में कोई परिवार नहीं।', en: 'No families match this region.', ta: 'இந்தப் பகுதியில் குடும்பங்கள் இல்லை.' },
+  adm_step3: { hi: '3. कॉल करें', en: '3. Call', ta: '3. அழைக்கவும்' },
+  adm_consent: { hi: 'सभी चुने गए परिवारों ने कॉल के लिए हाँ कहा है', en: 'Every selected family agreed to be called', ta: 'தேர்ந்தெடுத்த அனைத்துக் குடும்பங்களும் அழைப்புக்குச் சம்மதித்தன' },
+  adm_call_n: { hi: 'चुने गए को कॉल करें ({n})', en: 'Call selected ({n})', ta: 'தேர்ந்தவர்களை அழை ({n})' },
+  adm_calling: { hi: 'कॉल हो रही है…', en: 'Calling…', ta: 'அழைக்கிறது…' },
+  adm_stop: { hi: 'मौजूदा कॉल के बाद रोकें', en: 'Stop after current calls', ta: 'தற்போதைய அழைப்புகளுக்குப் பின் நிறுத்து' },
+  adm_limits: { hi: 'एक साथ {p} कॉल; एक खत्म होते ही अगली शुरू होती है। सर्वर एक घंटे में {h} कॉल की अनुमति देता है। Twilio ट्रायल खाता सिर्फ़ सत्यापित नंबरों पर कॉल करता है।', en: 'Up to {p} calls at a time; the next starts when one ends. The server allows {h} calls an hour. A Twilio trial account reaches only verified numbers.', ta: 'ஒரே நேரத்தில் {p} அழைப்புகள்; ஒன்று முடிந்ததும் அடுத்தது. சேவையகம் மணிக்கு {h} அழைப்புகளை அனுமதிக்கிறது. Twilio சோதனைக் கணக்கு சரிபார்த்த எண்களை மட்டுமே அழைக்கும்.' },
+  adm_calling_n: { hi: '{n} परिवारों को कॉल हो रही है…', en: 'Calling {n} families…', ta: '{n} குடும்பங்களை அழைக்கிறது…' },
+  adm_stopped: { hi: 'रोक दिया।', en: 'Stopped.', ta: 'நிறுத்தப்பட்டது.' },
+  adm_finished: { hi: 'सभी कॉल पूरी हुईं।', en: 'All calls finished.', ta: 'அனைத்து அழைப்புகளும் முடிந்தன.' },
+  adm_k_loaded: { hi: 'सूची में परिवार', en: 'families loaded', ta: 'ஏற்றப்பட்ட குடும்பங்கள்' },
+  adm_k_region: { hi: 'इस क्षेत्र में', en: 'in this region', ta: 'இந்தப் பகுதியில்' },
+  adm_k_done: { hi: 'पूरी कॉल', en: 'calls done', ta: 'முடிந்த அழைப்புகள்' },
+  adm_phone_off: { hi: 'इस सर्वर पर फ़ोन लाइन बंद है। Twilio सेटिंग और अधिकारी कुंजी सेट करें, फिर पेज दोबारा खोलें।', en: 'The phone line is off on this server. Set the Twilio settings and an officer key (see the README), then reload.', ta: 'இந்தச் சேவையகத்தில் தொலைபேசி இணைப்பு முடக்கத்தில் உள்ளது. Twilio அமைப்புகளையும் அதிகாரி விசையையும் அமைத்து மீண்டும் ஏற்றவும்.' },
+  adm_need_key_srv: { hi: 'कॉल के लिए सर्वर पर OFFICER_KEY सेट करें, फिर पेज दोबारा खोलें।', en: 'Calls need an officer key. Set OFFICER_KEY on the server, then reload.', ta: 'அழைப்புகளுக்கு அதிகாரி விசை தேவை. சேவையகத்தில் OFFICER_KEY அமைத்து மீண்டும் ஏற்றவும்.' },
+  adm_back: { hi: 'दुकान बोर्ड', en: 'Shop board', ta: 'கடைப் பலகை' },
+  adm_link: { hi: 'क्षेत्र के अनुसार पूछताछ कॉल', en: 'Enquiry calls by region', ta: 'பகுதி வாரியான விசாரணை அழைப்புகள்' },
+  cs_waiting: { hi: 'इंतज़ार', en: 'Waiting', ta: 'காத்திருப்பு' },
+  cs_queued: { hi: 'कतार में', en: 'Queued', ta: 'வரிசையில்' },
+  cs_initiated: { hi: 'डायल हो रहा', en: 'Dialling', ta: 'டயல் செய்கிறது' },
+  cs_ringing: { hi: 'घंटी बज रही', en: 'Ringing', ta: 'ஒலிக்கிறது' },
+  'cs_in-progress': { hi: 'बात हो रही', en: 'Talking', ta: 'பேசுகிறது' },
+  cs_completed: { hi: 'पूरी', en: 'Done', ta: 'முடிந்தது' },
+  cs_failed: { hi: 'विफल', en: 'Failed', ta: 'தோல்வி' },
+  cs_busy: { hi: 'व्यस्त', en: 'Busy', ta: 'பிஸி' },
+  'cs_no-answer': { hi: 'जवाब नहीं', en: 'No answer', ta: 'பதில் இல்லை' },
+  cs_canceled: { hi: 'रद्द', en: 'Cancelled', ta: 'ரத்து' },
+  cs_error: { hi: 'त्रुटि', en: 'Error', ta: 'பிழை' },
   officer_key_wrong: { hi: 'कुंजी सही नहीं है।', en: 'That key is not right.', ta: 'விசை சரியில்லை.' },
 };
 
@@ -291,10 +353,17 @@ const fill = (s, vars) => (vars ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k i
 
 let lang = 'hi';
 let explicit = false;
+// The citizen app shows two languages and starts in Hindi; the officer and admin dashboards start in
+// English, show one language at a time and remember their own choice.
+let storeKey = 'pm.lang';
+let bilingual = true;
 
-export function initLang() {
+export function initLang({ fallback = 'hi', key = 'pm.lang', twoLines = true } = {}) {
+  storeKey = key;
+  bilingual = twoLines;
+  lang = fallback;
   try {
-    const v = localStorage.getItem('pm.lang');
+    const v = localStorage.getItem(storeKey);
     if (v && LANGS[v]) { lang = v; explicit = true; }
   } catch { /* private mode */ }
   try {
@@ -314,7 +383,7 @@ export function setLang(l, { remember = true } = {}) {
   lang = l;
   if (remember) {
     explicit = true;
-    try { localStorage.setItem('pm.lang', l); } catch { /* noop */ }
+    try { localStorage.setItem(storeKey, l); } catch { /* noop */ }
   }
   document.documentElement.lang = l;
   document.documentElement.dataset.lang = l;
@@ -334,12 +403,14 @@ export const t2 = (key, vars) => t(key, vars, secLang());
 /** "Primary<span class=en>Secondary</span>" HTML for a key (escaped). */
 export function bi(key, vars) {
   const p = t(key, vars);
+  if (!bilingual) return esc(p);
   const s = t2(key, vars);
   return s && s !== p ? `${esc(p)}<span class="en">${esc(s)}</span>` : esc(p);
 }
 /** Same, for an API object {hi,en,ta}. */
 export function biObj(obj) {
   const p = pick(obj);
+  if (!bilingual) return esc(p);
   const s = pick(obj, secLang());
   return s && s !== p ? `${esc(p)}<span class="en">${esc(s)}</span>` : esc(p);
 }
@@ -356,7 +427,7 @@ export function applyI18n(root = document) {
     for (const pair of el.dataset.i18nAttr.split(';')) {
       const [attr, key] = pair.split(':').map((x) => x.trim());
       if (!attr || !key) continue;
-      const v = attr === 'aria-label' && t2(key) !== t(key) ? `${t(key)} / ${t2(key)}` : t(key);
+      const v = bilingual && attr === 'aria-label' && t2(key) !== t(key) ? `${t(key)} / ${t2(key)}` : t(key);
       el.setAttribute(attr, v);
     }
   }

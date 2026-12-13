@@ -1,5 +1,5 @@
 // officer.js — shop transparency board over GET /api/shops/summary (Hindi / English / Tamil)
-import { initLang, getLang, t, t2, bi, esc, applyI18n, renderLangSwitch } from './i18n.js';
+import { initLang, getLang, t, bi, esc, applyI18n, renderLangSwitch } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const FLAG_ORDER = { RED: 0, AMBER: 1, OK: 2 };
@@ -25,11 +25,11 @@ function currentMonth() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
-function label(key) { const a = t(key); const b = t2(key); return a === b ? a : `${a} · ${b}`; }
+function label(key) { return t(key); }
 
 function badge(flag) {
   const f = ICONS[flag] ? flag : 'OK';
-  return `<span class="badge badge-${f.toLowerCase()}">${ICONS[f]}${esc(t(`flag_${f}`))}${getLang() !== 'en' ? ` · ${esc(t(`flag_${f}`, null, 'en'))}` : ''}</span>`;
+  return `<span class="badge badge-${f.toLowerCase()}">${ICONS[f]}${esc(t(`flag_${f}`))}</span>`;
 }
 
 function sorted() {
@@ -133,7 +133,7 @@ async function load() {
 }
 
 async function init() {
-  initLang();
+  initLang({ fallback: 'en', key: 'pm.dashLang', twoLines: false });
   applyI18n();
   renderLangSwitch($('#langSwitch'));
   const params = new URLSearchParams(location.search);

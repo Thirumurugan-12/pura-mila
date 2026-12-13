@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Enquiry calls · पूछताछ कॉल — Pura Mila</title>
+  <title>Enquiry calls — Pura Mila</title>
   <meta name="theme-color" content="#0B5D3B">
   <meta name="robots" content="noindex">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -23,88 +23,91 @@
             </svg>
             <span class="brand-text">
               <span class="brand-hi">पूरा मिला?</span>
-              <span class="brand-en">Enquiry calls · admin</span>
+              <span class="brand-en" data-i18n-one="adm_sub"></span>
             </span>
           </a>
+          <div class="band-actions">
+            <div class="lang-switch" id="langSwitch" role="radiogroup" aria-label="Language / भाषा / மொழி"></div>
+          </div>
         </div>
       </header>
       <div class="board-head">
-        <h1 class="off-title">पूछताछ कॉल <span class="en">Enquiry calls by region</span></h1>
-        <p class="lead">Load the families who agreed to be called, pick a region or a flagged shop, and Pura Mila calls them in their language to ask whether they got their full ration.</p>
+        <h1 class="off-title" data-i18n-one="adm_title"></h1>
+        <p class="lead" data-i18n-one="adm_lead"></p>
         <div class="kpis" id="kpis" aria-live="polite"></div>
       </div>
       <main id="main">
         <div class="banner" role="note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5M12 7.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <p><b>Phone numbers stay in this browser tab.</b> The list is never uploaded or stored on the server; closing the tab clears it. Call only families who agreed to be called.</p>
+          <p><b data-i18n-one="adm_privacy_b"></b> <span data-i18n-one="adm_privacy"></span></p>
         </div>
 
         <div class="notice" id="offNotice" role="status" hidden></div>
 
         <form class="key-form" id="keyForm" hidden>
           <div class="field">
-            <label for="officerKey">Officer key · अधिकारी कुंजी</label>
+            <label for="officerKey" data-i18n-one="adm_key"></label>
             <input id="officerKey" type="password" autocomplete="current-password" required>
           </div>
-          <button class="btn btn-green" type="submit">Open · खोलें</button>
+          <button class="btn btn-green" type="submit" data-i18n-one="adm_open"></button>
           <p class="key-msg" id="keyMsg" role="alert"></p>
         </form>
 
         <section class="call-form" id="loadBox" hidden>
-          <h2 class="call-title">1. Families to call <span class="en">परिवारों की सूची</span></h2>
-          <p class="call-body">A CSV with a header row: <code>phone,state,district,shop,language</code>. State is UP, BR or TN; language is a code such as hi, ta, te, kn, bn (empty: the state's language). <a href="#" id="sampleCsv">Download a sample</a>.</p>
+          <h2 class="call-title" data-i18n-one="adm_step1"></h2>
+          <p class="call-body"><span data-i18n-one="adm_csv_help"></span> <a href="#" id="sampleCsv" data-i18n-one="adm_sample"></a></p>
           <div class="call-grid">
             <div class="field">
-              <label for="csvFile">Upload CSV</label>
+              <label for="csvFile" data-i18n-one="adm_upload"></label>
               <input id="csvFile" type="file" accept=".csv,text/csv">
             </div>
             <div class="field">
-              <label for="csvText">…or paste rows</label>
+              <label for="csvText" data-i18n-one="adm_paste"></label>
               <textarea id="csvText" rows="3" placeholder="phone,state,district,shop,language&#10;+919876543210,UP,Lucknow,214,hi"></textarea>
             </div>
           </div>
           <div class="btn-inline">
-            <button class="btn btn-secondary" type="button" id="loadBtn">Load list</button>
-            <button class="btn btn-secondary" type="button" id="clearBtn">Clear</button>
+            <button class="btn btn-secondary" type="button" id="loadBtn" data-i18n-one="adm_load"></button>
+            <button class="btn btn-secondary" type="button" id="clearBtn" data-i18n-one="adm_clear"></button>
           </div>
           <p class="key-msg" id="loadMsg" role="status"></p>
         </section>
 
         <section class="call-form" id="pickBox" hidden>
-          <h2 class="call-title">2. Pick a region <span class="en">क्षेत्र चुनें</span></h2>
+          <h2 class="call-title" data-i18n-one="adm_step2"></h2>
           <div class="controls admin-controls">
-            <div class="field"><label for="fState">State · राज्य</label><select id="fState"></select></div>
-            <div class="field"><label for="fDistrict">District · ज़िला</label><select id="fDistrict"></select></div>
-            <div class="field"><label for="fShop">Shop · दुकान</label><select id="fShop"></select></div>
-            <div class="field"><label for="fFlag">Board flag</label>
+            <div class="field"><label for="fState" data-i18n-one="state"></label><select id="fState"></select></div>
+            <div class="field"><label for="fDistrict" data-i18n-one="adm_district"></label><select id="fDistrict"></select></div>
+            <div class="field"><label for="fShop" data-i18n-one="adm_shop"></label><select id="fShop"></select></div>
+            <div class="field"><label for="fFlag" data-i18n-one="adm_flag"></label>
               <select id="fFlag">
-                <option value="">Any shop</option>
-                <option value="RED">Red shops only</option>
-                <option value="REDAMBER">Red or amber shops</option>
+                <option value="" data-i18n-one="adm_any_shop"></option>
+                <option value="RED" data-i18n-one="adm_red"></option>
+                <option value="REDAMBER" data-i18n-one="adm_redamber"></option>
               </select>
             </div>
           </div>
           <div class="table-wrap">
             <table class="shops calls">
-              <thead><tr><th scope="col"><input type="checkbox" id="allBox" aria-label="Select all shown"></th><th scope="col">Phone</th><th scope="col">Region</th><th scope="col">Shop</th><th scope="col">Language</th><th scope="col">Call</th></tr></thead>
+              <thead><tr><th scope="col"><input type="checkbox" id="allBox" data-i18n-attr="aria-label:adm_select_all"></th><th scope="col" data-i18n-one="adm_phone"></th><th scope="col" data-i18n-one="adm_region"></th><th scope="col" data-i18n-one="adm_shop"></th><th scope="col" data-i18n-one="adm_lang"></th><th scope="col" data-i18n-one="adm_call"></th></tr></thead>
               <tbody id="rows"></tbody>
             </table>
           </div>
         </section>
 
         <section class="call-form" id="goBox" hidden>
-          <h2 class="call-title">3. Call <span class="en">कॉल करें</span></h2>
-          <label class="call-consent"><input id="consent" type="checkbox"> <span>Every selected family agreed to be called · सभी चुने गए परिवारों ने हाँ कहा है</span></label>
+          <h2 class="call-title" data-i18n-one="adm_step3"></h2>
+          <label class="call-consent"><input id="consent" type="checkbox"> <span data-i18n-one="adm_consent"></span></label>
           <div class="btn-inline">
-            <button class="btn btn-green" type="button" id="callBtn" disabled>Call selected</button>
-            <button class="btn btn-secondary" type="button" id="stopBtn" hidden>Stop after current calls</button>
+            <button class="btn btn-green" type="button" id="callBtn" disabled></button>
+            <button class="btn btn-secondary" type="button" id="stopBtn" hidden data-i18n-one="adm_stop"></button>
           </div>
-          <p class="call-body">Up to <b id="parallel">2</b> calls at a time; the next starts when one ends. The server allows <b id="perHour">20</b> calls an hour. A Twilio trial account reaches only verified numbers.</p>
+          <p class="call-body" id="limits"></p>
           <p class="key-msg" id="callMsg" role="status"></p>
         </section>
       </main>
       <footer class="foot">
-        <a href="officer.html" class="foot-link"><span aria-hidden="true">←</span> Shop board · दुकान बोर्ड</a>
+        <a href="officer.html" class="foot-link"><span aria-hidden="true">←</span> <span data-i18n-one="adm_back"></span></a>
       </footer>
     </div>
   </div>

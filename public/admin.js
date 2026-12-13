@@ -1,17 +1,15 @@
 // admin.js — enquiry calls by region. Officials load a consented list of families (CSV, kept only in
 // this tab), filter by state, district, shop or board flag, and place calls through POST /api/calls.
+import { initLang, t, esc, applyI18n, renderLangSwitch } from './i18n.js';
+
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const KEY_STORE = 'pm.officerKey';
 const getKey = () => { try { return sessionStorage.getItem(KEY_STORE) || ''; } catch { return ''; } };
 const setKey = (k) => { try { if (k) sessionStorage.setItem(KEY_STORE, k); else sessionStorage.removeItem(KEY_STORE); } catch { /* noop */ } };
 const STATE_LANG = { UP: 'hi', BR: 'hi', TN: 'ta' };
 const PARALLEL = 2;
 const DONE = new Set(['completed', 'failed', 'busy', 'no-answer', 'canceled', 'error']);
-const STATUS_TEXT = {
-  queued: 'Queued', initiated: 'Dialling', ringing: 'Ringing', 'in-progress': 'Talking', completed: 'Done',
-  failed: 'Failed', busy: 'Busy', 'no-answer': 'No answer', canceled: 'Cancelled', error: 'Error', waiting: 'Waiting',
-};
+const statusText = (s) => (s ? t(`cs_${s}`) : '—');
 
 const S = { cfg: null, rows: [], flags: {}, running: false, stop: false };
 
@@ -78,18 +76,18 @@ function filtered() {
   });
 }
 
-function options(sel, values, any) {
+function options(sel, values, anyKey) {
   const keep = sel.value;
-  sel.innerHTML = `<option value="">${esc(any)}</option>` + values.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  sel.innerHTML = `<option value="">${esc(t(anyKey))}</option>` + values.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
   if (values.includes(keep)) sel.value = keep;
 }
 
 function refreshFilters() {
   const st = $('#fState').value;
   const inState = S.rows.filter((r) => !st || r.state === st);
-  options($('#fDistrict'), [...new Set(inState.map((r) => r.district).filter(Boolean))].sort(), 'All districts');
+  options($('#fDistrict'), [...new Set(inState.map((r) => r.district).filter(Boolean))].sort(), 'adm_all_districts');
   const di = $('#fDistrict').value;
-  options($('#fShop'), [...new Set(inState.filter((r) => !di || r.district === di).map((r) => r.shop).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })), 'All shops');
+  options($('#fShop'), [...new Set(inState.filter((r) => !di || r.district === di).map((r) => r.shop).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })), 'adm_all_shops');
 }
 
 function render() {
@@ -98,27 +96,28 @@ function render() {
   $('#rows').innerHTML = shown.length ? shown.map((r) => {
     const flag = S.flags[`${r.state}:${r.shop}`];
     return `<tr data-id="${r.id}">
-      <td><input type="checkbox" class="pick" ${r.picked ? 'checked' : ''} aria-label="Select ${esc(mask(r.phone))}"></td>
+      <td><input type="checkbox" class="pick" ${r.picked ? 'checked' : ''} aria-label="${esc(mask(r.phone))}"></td>
       <td><span class="shop-id">${esc(mask(r.phone))}</span></td>
       <td>${esc(r.state)}${r.district ? ` · ${esc(r.district)}` : ''}</td>
-      <td>${esc(r.shop || '—')}${flag && flag !== 'OK' ? ` <span class="badge badge-${esc(flag.toLowerCase())}">${esc(flag === 'RED' ? 'Red' : 'Amber')}</span>` : ''}</td>
-      <td><select class="row-lang" aria-label="Language">${langOpts}</select></td>
-      <td class="call-status st-${esc(r.status || 'none')}">${esc(STATUS_TEXT[r.status] || '—')}</td>
+      <td>${esc(r.shop || '—')}${flag && flag !== 'OK' ? ` <span class="badge badge-${esc(flag.toLowerCase())}">${esc(t(flag === 'RED' ? 'flag_RED' : 'flag_AMBER'))}</span>` : ''}</td>
+      <td><select class="row-lang" aria-label="${esc(t('adm_lang'))}">${langOpts}</select></td>
+      <td class="call-status st-${esc(r.status || 'none')}">${esc(statusText(r.status))}</td>
     </tr>`;
-  }).join('') : '<tr><td colspan="6" class="empty-state">No families match this region.</td></tr>';
+  }).join('') : `<tr><td colspan="6" class="empty-state">${esc(t('adm_no_match'))}</td></tr>`;
   for (const tr of document.querySelectorAll('#rows tr[data-id]')) {
     const r = S.rows[Number(tr.dataset.id)];
     tr.querySelector('.row-lang').value = r.lang;
   }
   const picked = shown.filter((r) => r.picked && !r.status);
   $('#allBox').checked = shown.length > 0 && shown.every((r) => r.picked);
-  $('#callBtn').textContent = S.running ? 'Calling…' : `Call selected (${picked.length})`;
+  $('#callBtn').textContent = S.running ? t('adm_calling') : t('adm_call_n', { n: picked.length });
   $('#callBtn').disabled = S.running || !picked.length || !$('#consent').checked;
   const count = (fn) => S.rows.filter(fn).length;
   $('#kpis').innerHTML = `
-    <div class="kpi"><b>${S.rows.length}</b><span>families loaded<span class="en">सूची में परिवार</span></span></div>
-    <div class="kpi"><b>${shown.length}</b><span>in this region<span class="en">इस क्षेत्र में</span></span></div>
-    <div class="kpi"><b>${count((r) => r.status === 'completed')}</b><span>calls done<span class="en">पूरी कॉल</span></span></div>`;
+    <div class="kpi"><b>${S.rows.length}</b><span>${esc(t('adm_k_loaded'))}</span></div>
+    <div class="kpi"><b>${shown.length}</b><span>${esc(t('adm_k_region'))}</span></div>
+    <div class="kpi"><b>${count((r) => r.status === 'completed')}</b><span>${esc(t('adm_k_done'))}</span></div>`;
+  $('#limits').textContent = t('adm_limits', { p: PARALLEL, h: S.perHour || 20 });
 }
 
 async function api(path, init = {}) {
@@ -170,13 +169,13 @@ async function runCalls() {
   S.running = true; S.stop = false;
   $('#stopBtn').hidden = false;
   $('#callMsg').classList.remove('key-msg-error');
-  $('#callMsg').textContent = `Calling ${queue.length} ${queue.length === 1 ? 'family' : 'families'}…`;
+  $('#callMsg').textContent = t('adm_calling_n', { n: queue.length });
   render();
   const worker = async () => { while (queue.length && !S.stop) await callOne(queue.shift()); };
   await Promise.all(Array.from({ length: PARALLEL }, worker));
   S.running = false;
   $('#stopBtn').hidden = true;
-  if (!$('#callMsg').classList.contains('key-msg-error')) $('#callMsg').textContent = S.stop ? 'Stopped.' : 'All calls finished.';
+  if (!$('#callMsg').classList.contains('key-msg-error')) $('#callMsg').textContent = t(S.stop ? 'adm_stopped' : 'adm_finished');
   render();
 }
 
@@ -185,8 +184,8 @@ function loadList(text) {
   S.rows = rows;
   $('#loadMsg').classList.toggle('key-msg-error', !rows.length);
   $('#loadMsg').textContent = rows.length
-    ? `Loaded ${rows.length} ${rows.length === 1 ? 'family' : 'families'}${skipped ? `; skipped ${skipped} ${skipped === 1 ? "row" : "rows"} with a bad phone number or state` : ''}.`
-    : 'No usable rows. Check the phone numbers (+91…) and the state codes.';
+    ? t('adm_loaded', { n: rows.length }) + (skipped ? t('adm_skipped', { n: skipped }) : '')
+    : t('adm_none');
   $('#pickBox').hidden = !rows.length;
   $('#goBox').hidden = !rows.length;
   refreshFilters();
@@ -195,16 +194,24 @@ function loadList(text) {
 }
 
 async function init() {
+  initLang({ fallback: 'en', key: 'pm.dashLang', twoLines: false });
+  applyI18n();
+  renderLangSwitch($('#langSwitch'));
+  document.addEventListener('langchange', () => {
+    if (S.cfg?.states) options($('#fState'), S.cfg.states.map((s) => s.code), 'adm_all_states');
+    refreshFilters();
+    render();
+  });
   try { S.cfg = await (await fetch('/api/config')).json(); } catch { S.cfg = null; }
   if (!S.cfg?.phone) {
-    notice('<b>The phone line is off on this server.</b> Set the Twilio settings and an officer key (see the README), then reload.', 'warn');
+    notice(esc(t('adm_phone_off')), 'warn');
     return;
   }
   if (!S.cfg.phone.calls) {
-    notice('<b>Calls need an officer key.</b> Set <code>OFFICER_KEY</code> on the server, then reload.', 'warn');
+    notice(esc(t('adm_need_key_srv')), 'warn');
     return;
   }
-  options($('#fState'), (S.cfg.states || []).map((s) => s.code), 'All states');
+  options($('#fState'), (S.cfg.states || []).map((s) => s.code), 'adm_all_states');
   const params = new URLSearchParams(location.search);
   if (params.get('state')) $('#fState').value = params.get('state').toUpperCase();
 
@@ -217,7 +224,7 @@ async function init() {
     } catch (err) {
       $('#keyForm').hidden = false;
       $('#keyMsg').classList.toggle('key-msg-error', Boolean(getKey()));
-      $('#keyMsg').textContent = getKey() ? 'That key did not work.' : 'Enter the officer key to place calls.';
+      $('#keyMsg').textContent = t(getKey() ? 'adm_key_wrong' : 'adm_key_needed');
       if (getKey()) setKey('');
       $('#officerKey').focus();
       return false;
@@ -247,7 +254,6 @@ async function init() {
   });
   $('#callBtn').addEventListener('click', runCalls);
   $('#stopBtn').addEventListener('click', () => { S.stop = true; $('#stopBtn').hidden = true; });
-  $('#parallel').textContent = String(PARALLEL);
   window.addEventListener('beforeunload', (e) => { if (S.running) e.preventDefault(); });
   render();
   await unlock();
