@@ -13,6 +13,8 @@ export const EVIDENCE = ['weighed', 'slip_sms', 'dealer_said', 'counted', 'unsur
 export const HARD_EVIDENCE = ['weighed', 'slip_sms'];
 // Things a family can see without weighing: was the scale shown, was a slip or SMS given, did they pay.
 export const SIGNS = ['scaleShown', 'slipGiven', 'paidMoney'];
+// Items outside the NFSA grain quota (state schemes): we only record whether they were given at all.
+export const OTHER_ITEMS = ['oil', 'sugar', 'dal', 'millet', 'salt', 'kerosene'];
 // A shop where most families who answered saw a warning sign (scale hidden, no slip, money taken).
 export function signsBad(g) { return g.answered >= 3 && g.warned / g.answered >= 0.5; }
 
@@ -54,11 +56,12 @@ export function summariseShops(reports, { state, month }) {
     if (state && r.state !== state) continue;
     if (month && r.month !== month) continue;
     const id = r.shopId || 'unknown';
-    if (!byShop.has(id)) byShop.set(id, { shopId: id, state: r.state, reports: 0, shortReports: 0, totalShortKg: 0, demo: false, hard: 0, enqShort: 0, enq: 0, days: new Set(), minS: Infinity, maxS: 0, sg: { answered: 0, warned: 0, noScale: 0, noSlip: 0, paid: 0 }, wN: 0, wShort: 0, wShortN: 0 });
+    if (!byShop.has(id)) byShop.set(id, { shopId: id, state: r.state, reports: 0, shortReports: 0, totalShortKg: 0, demo: false, hard: 0, enqShort: 0, enq: 0, days: new Set(), minS: Infinity, maxS: 0, sg: { answered: 0, warned: 0, noScale: 0, noSlip: 0, paid: 0 }, missing: {}, wN: 0, wShort: 0, wShortN: 0 });
     const s = byShop.get(id);
     s.reports++;
     if (typeof r.ts === 'string') s.days.add(r.ts.slice(0, 10));
     if (r.source === 'enquiry') s.enq++;
+    for (const it of Array.isArray(r.missingItems) ? r.missingItems : []) if (OTHER_ITEMS.includes(it)) s.missing[it] = (s.missing[it] || 0) + 1;
     // Weighed reports are measured, not guessed: keep their kilos apart so officers can see them.
     if (r.evidence === 'weighed') {
       s.wN++;
@@ -99,6 +102,7 @@ export function summariseShops(reports, { state, month }) {
     enquiryConfirmed: s.enqShort,
     days: s.days.size,
     signs: s.sg,
+    missingItems: s.missing,
     weighed: { reports: s.wN, shortReports: s.wShortN, avgShortKg: s.wN ? Math.round((s.wShort / s.wN) * 10) / 10 : 0 },
     };
     out.confidence = confidenceFor({ ...out, consistent: s.shortReports >= 3 && s.maxS - s.minS <= avg });

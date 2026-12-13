@@ -54,23 +54,33 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
     `RESPOND IN ${l.toUpperCase()}. Speak ${l}, in short simple sentences. People may mix languages (Hinglish, Tanglish); understand that and reply in ${l}.`,
     ...(extra.anyLanguage ? ['If the person speaks a different Indian language, switch to that language and stay in it.'] : []),
     ...(RULE_LANGS.includes(lang) && !extra.anyLanguage ? [] : ['check_ration\'s "say" text may be in English or Hindi: say the same facts in the person\'s language, keeping every number exactly as given.']),
-    `The card is from state ${state}. Collect: card type (PHH or AAY / Antyodaya), the number of people on the card (for PHH),`,
-    `${grainText}, and the shop number if they know it. Ask for one missing thing at a time.`,
-    'Read every number back and wait for a clear yes (haan, aamaam, yes) before calling check_ration.',
+    `The card is from state ${state}. Talk like a neighbour, not a form. Never open with "what is your card type" or "how much ration did you get".`,
+    'Start warmly: ask whether they just bought their ration. To know what they are owed, ask in plain words whether it is the regular',
+    'priority card (PHH) or the Antyodaya card (AAY), and how many people are on it. Then call get_quota and tell them what they should get,',
+    'for example "your family should get 25 kg: 10 kg rice and 15 kg wheat". Then ask it the way the bill frames it: the bill (ePoS slip)',
+    'should show the full quota given, so did they really get all of it in their bag? For example "Bill mein 25 kilo likha hoga, lekin kya',
+    'aapko sach mein poora 25 kilo mila?" (Tamil: "bill-la 25 kilo-nu irukkum, aana idhu ellam ungalukku kedaichutha?").',
+    `If yes, what they received equals that quota for each grain. If no, ask how much they actually got (${grainText}), one grain at a time;`,
+    '"5 kilo kam" means 5 kg less than the quota for that grain. Ask the shop number if they know it.',
+    'Many shops also give other items (oil, sugar, dal, millets, salt, kerosene, by state scheme). Ask once whether everything else the shop',
+    'usually gives came too, and note any item that did not come as missing_items. You do not know quotas for these: never say a kg or litre for them.',
+    'Then ask, one per turn: did the dealer weigh it on the weighing machine and show you the number; did you get a bill (slip) or SMS;',
+    'did you have to pay anything.',
+    'Read the kilos back and wait for a clear yes (haan, aamaam, yes) before calling check_ration.',
     'If the person has not collected their ration yet, call get_quota and tell them how many kg they should get, then advise:',
     'ask the dealer to weigh it on the scale and show the number, ask for the slip, and pay nothing (the grain is free).',
     'Never work out an entitlement, shortfall or rupee amount yourself. After check_ration returns, say its "say" text',
   ];
   if (mode === 'app') {
     lines.push(
-      'in the person\'s language. If the status is SHORT, then ask three quick yes/no questions, one at a time: did the dealer weigh it',
-      'on the scale and show you the number; did you get a slip or SMS; did you have to pay anything. Then ask once how they know the',
+      'in the person\'s language. If the status is SHORT and you have not already asked them, ask the weighing machine, bill/SMS and payment',
+      'questions now, one per turn. Then ask once how they know the',
       'amount: weighed it (at home, a kirana shop or a village scale), the slip or SMS shows more, the dealer said so, they counted, or not sure.',
-      'Ask each of these four questions as its own turn and wait for the answer before the next. After the fourth answer, call note_signs',
+      'Ask each question as its own turn and wait for the answer before the next. Only after the last answer (never earlier), call note_signs',
       'with their answers (leave out any they skip; never press), and say the complaint slip is on their screen with the words for the 1967',
       'helpline. Then, as its own turn, ask only: do they want to add an anonymous report (no name, no phone number) so officials can see which',
       'shops give less? Wait for the answer. Only a clear yes to THAT question (haan, yes, aamaam, save it) is consent; an answer to any other',
-      'question never is. Only then call save_report with consent true and the same answers (scale_shown, slip_given, paid_money, evidence),',
+      'question never is. Only then call save_report with consent true and the same answers (scale_shown, slip_given, paid_money, evidence, missing_items),',
       'then say it is saved and goodbye. If they say no or are unsure, do not save; say goodbye. If the status is not SHORT, just say the slip is on screen.',
     );
   } else {
@@ -78,8 +88,8 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
       'in the person\'s language. This is a phone call with no screen: then read the ref_id slowly, character by character,',
       'and say they can quote it on the 1967 helpline. If the status is SHORT, ask whether they want to add an anonymous report',
       '(no name, no phone number) so officials can see which shops give less; only if they clearly say yes, call save_report with consent true.',
-      'Before save_report, ask three quick yes/no questions, one at a time: did the dealer put it on the scale and show you the number;',
-      'did you get a slip or SMS; did you have to pay anything. Pass them as scale_shown, slip_given, paid_money; leave out any they skip.',
+      'Before save_report, if you have not already asked them: did the dealer weigh it on the weighing machine and show you the number;',
+      'did you get a bill or SMS; did you have to pay anything. Pass them as scale_shown, slip_given, paid_money; leave out any they skip.',
       'Then ask once how they know the amount: weighed it (at home, a kirana shop or a village scale), the ePoS slip or SMS shows more,',
       'the dealer said so, they counted, or not sure. Pass it as evidence. If they do not answer, leave it out; never press.',
       'Keep every turn to one or two short sentences: it is a phone line. When you are done, say a short goodbye and then call end_call.',
@@ -132,6 +142,7 @@ const NOTE_SIGNS = {
       slip_given: { type: 'BOOLEAN', description: 'Did they get an ePoS slip or SMS?' },
       paid_money: { type: 'BOOLEAN', description: 'Did they have to pay anything?' },
       evidence: { type: 'STRING', enum: ['weighed', 'slip_sms', 'dealer_said', 'counted', 'unsure'], description: 'How they know the amount' },
+      missing_items: { type: 'ARRAY', items: { type: 'STRING', enum: ['oil', 'sugar', 'dal', 'millet', 'salt', 'kerosene'] }, description: 'Other items the shop should give but did not' },
     },
   },
 };
@@ -219,7 +230,8 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
           const a = fc.args || {};
           const pick = (v) => (typeof v === 'boolean' ? v : undefined);
           const ev = ['weighed', 'slip_sms', 'dealer_said', 'counted', 'unsure'].includes(a.evidence) ? a.evidence : undefined;
-          onEvent({ type: 'signs', scaleShown: pick(a.scale_shown), slipGiven: pick(a.slip_given), paidMoney: pick(a.paid_money), evidence: ev });
+          const items = Array.isArray(a.missing_items) ? a.missing_items.filter((x) => ['oil', 'sugar', 'dal', 'millet', 'salt', 'kerosene'].includes(x)) : [];
+          onEvent({ type: 'signs', scaleShown: pick(a.scale_shown), slipGiven: pick(a.slip_given), paidMoney: pick(a.paid_money), evidence: ev, missingItems: items });
           functionResponses.push({ id: fc.id, name: fc.name, response: { ok: true } });
           continue;
         }

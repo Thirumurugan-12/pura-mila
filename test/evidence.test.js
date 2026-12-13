@@ -66,7 +66,7 @@ test('api: evidence is stored, a bad one is refused, and source cannot be claime
   const post = (b) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
   const body = { state: 'UP', cardType: 'PHH', members: 5, received: { rice: 8, wheat: 12 }, consent: true };
   try {
-    assert.equal((await post({ ...body, evidence: 'weighed', source: 'enquiry', scaleShown: false, slipGiven: 'no', paidMoney: true })).status, 201);
+    assert.equal((await post({ ...body, evidence: 'weighed', source: 'enquiry', scaleShown: false, slipGiven: 'no', paidMoney: true, missingItems: ['oil', 'oil', 'gold'] })).status, 201);
     assert.equal((await post({ ...body, evidence: 'magic' })).status, 400);
     const saved = store.list().filter((r) => !r.demo);
     assert.equal(saved.length, 1);
@@ -75,6 +75,7 @@ test('api: evidence is stored, a bad one is refused, and source cannot be claime
     assert.equal(saved[0].scaleShown, false);
     assert.equal(saved[0].paidMoney, true);
     assert.equal(saved[0].slipGiven, undefined, 'only real yes/no answers are kept');
+    assert.deepEqual(saved[0].missingItems, ['oil'], 'known items only, once each');
   } finally {
     server.close();
     fs.rmSync(dir, { recursive: true, force: true });

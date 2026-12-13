@@ -7,7 +7,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 import { ValidationError } from './rules.js';
-import { EVIDENCE } from './summary.js';
+import { EVIDENCE, OTHER_ITEMS } from './summary.js';
 
 const LANGS = ['hi', 'en', 'ta'];
 
@@ -162,13 +162,14 @@ export function createMcpServer(svc, { allow = { board: true, save: true }, sour
         consent: z.boolean().describe('True only if the person said yes to sharing'),
         scale_shown: z.boolean().optional().describe('Did the dealer weigh it on the scale and let them see the number? Leave out if not answered'),
         slip_given: z.boolean().optional().describe('Did they get an ePoS slip or SMS? Leave out if not answered'),
+        missing_items: z.array(z.enum(OTHER_ITEMS)).optional().describe('Other items the shop should give but did not (oil, sugar, dal, millet, salt, kerosene)'),
         paid_money: z.boolean().optional().describe('Did they have to pay anything? (NFSA grain is free) Leave out if not answered'),
         evidence: z.enum(EVIDENCE).optional().describe('How they know the amount: weighed (home, kirana or village scale), slip_sms (the ePoS slip or SMS shows more than they got), dealer_said, counted, unsure'),
       },
       annotations: { readOnlyHint: false, idempotentHint: false },
     }, async (args) => {
       try {
-        const rec = svc.saveReport({ ...toCheckBody(args), refId: args.ref_id, consent: args.consent === true, evidence: args.evidence, scaleShown: args.scale_shown, slipGiven: args.slip_given, paidMoney: args.paid_money }, { source });
+        const rec = svc.saveReport({ ...toCheckBody(args), refId: args.ref_id, consent: args.consent === true, evidence: args.evidence, scaleShown: args.scale_shown, slipGiven: args.slip_given, paidMoney: args.paid_money, missingItems: args.missing_items }, { source });
         return json({ ok: true, ref_id: rec.refId, status: rec.status });
       } catch (err) {
         if (err instanceof ValidationError) return json({ error: err.message, field: err.field }, true);

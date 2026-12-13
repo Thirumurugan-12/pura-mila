@@ -87,6 +87,8 @@ export function buildDemoReports(ent, now = new Date(), month = currentMonth(now
         scaleShown: !(i < (shop.noScale || 0)),
         slipGiven: !(i < (shop.noSlip || 0)),
         paidMoney: false,
+        ...(shop.shopId === '214' && i < 3 ? { missingItems: ['oil'] } : {}),
+        ...(shop.shopId === '2207' && i < 2 ? { missingItems: ['dal', 'oil'] } : {}),
       });
     }
   }
@@ -95,7 +97,7 @@ export function buildDemoReports(ent, now = new Date(), month = currentMonth(now
 
 export const DEMO_MONTHS = 3;
 // Bump when demo reports gain fields; older demo reports are then replaced (real reports never are).
-export const DEMO_VERSION = 4;
+export const DEMO_VERSION = 5;
 
 /**
  * Keep demo data in the current month and the DEMO_MONTHS - 1 months before it, so the officer

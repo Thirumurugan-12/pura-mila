@@ -3,7 +3,7 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { checkReceipt, computeEntitlement, ValidationError } from './rules.js';
 import { speechFor, buildSlip, moneyText, SPLIT_NOTE, currentMonth, isMonth, makeRefId, REF_ID_RE } from './slip.js';
-import { boardSummary, EVIDENCE, SIGNS } from './summary.js';
+import { boardSummary, EVIDENCE, SIGNS, OTHER_ITEMS } from './summary.js';
 import { createShopIndex } from './shops.js';
 
 export function createServices({ ent, store, env = process.env, shopIndex = createShopIndex() }) {
@@ -87,6 +87,7 @@ export function createServices({ ent, store, env = process.env, shopIndex = crea
       status: result.status,
       ...(evidence ? { evidence } : {}),
       ...signs,
+      ...(Array.isArray(body.missingItems) && body.missingItems.some((x) => OTHER_ITEMS.includes(x)) ? { missingItems: [...new Set(body.missingItems.filter((x) => OTHER_ITEMS.includes(x)))] } : {}),
       ...(source === 'phone' || source === 'enquiry' ? { source } : {}),
     });
   }

@@ -826,7 +826,7 @@ async function saveReport() {
   btn.disabled = true;
   try {
     const refId = S.lastCheck?.slip?.refId;
-    const r = await api('/api/reports', { ...S.lastInput, ...(refId ? { refId } : {}), ...(S.evidence ? { evidence: S.evidence } : {}), ...signBody(), consent: true });
+    const r = await api('/api/reports', { ...S.lastInput, ...(refId ? { refId } : {}), ...(S.evidence ? { evidence: S.evidence } : {}), ...signBody(), ...(S.missingItems?.length ? { missingItems: S.missingItems } : {}), consent: true });
     S.saved = true;
     S.savedRef = r?.refId || refId || '';
     renderSigns();
@@ -879,6 +879,7 @@ async function runLive() {
   Object.assign(LIVE, { role: null, bubble: null, gotResult: false, gotSigns: false, saved: false });
   S.saved = false;
   S.evidence = null;
+  S.missingItems = [];
   resetSigns();
   show('live');
   try {
@@ -900,6 +901,7 @@ async function runLive() {
         LIVE.gotSigns = true;
         for (const k of SIGN_KEYS) S.signs[k] = typeof m[k] === 'boolean' ? m[k] : null;
         S.evidence = m.evidence || null;
+        S.missingItems = Array.isArray(m.missingItems) ? m.missingItems : [];
         openSlip();
         $('#signs')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       },
