@@ -280,6 +280,7 @@ export const STR = {
   sg_paidMoney: { hi: 'कोई पैसा देना पड़ा?', en: 'Had to pay anything?', ta: 'ஏதாவது பணம் கொடுக்க வேண்டியிருந்ததா?' },
   sg_yes: { hi: 'हाँ', en: 'Yes', ta: 'ஆம்' },
   sg_no: { hi: 'नहीं', en: 'No', ta: 'இல்லை' },
+  n_weighed: { hi: 'तौलकर जाँचा: {n} परिवार, औसत {k} किलो कम ({s} में कमी)', en: 'Weighed: {n} families, avg {k} kg short ({s} short)', ta: 'எடை போட்டுச் சரிபார்த்தது: {n} குடும்பங்கள், சராசரி {k} கிலோ குறைவு' },
   n_noscale: { hi: '{n}/{of} परिवार: तराज़ू नहीं दिखाया', en: '{n}/{of} families: scale not shown', ta: '{n}/{of} குடும்பங்கள்: தராசு காட்டவில்லை' },
   n_noslip: { hi: '{n}/{of}: पर्ची/SMS नहीं', en: '{n}/{of}: no slip or SMS', ta: '{n}/{of}: ரசீது/SMS இல்லை' },
   n_paid: { hi: '{n}/{of}: पैसा लिया', en: '{n}/{of}: money taken', ta: '{n}/{of}: பணம் வாங்கினார்' },

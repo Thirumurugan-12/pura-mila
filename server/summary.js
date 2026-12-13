@@ -54,11 +54,17 @@ export function summariseShops(reports, { state, month }) {
     if (state && r.state !== state) continue;
     if (month && r.month !== month) continue;
     const id = r.shopId || 'unknown';
-    if (!byShop.has(id)) byShop.set(id, { shopId: id, state: r.state, reports: 0, shortReports: 0, totalShortKg: 0, demo: false, hard: 0, enqShort: 0, enq: 0, days: new Set(), minS: Infinity, maxS: 0, sg: { answered: 0, warned: 0, noScale: 0, noSlip: 0, paid: 0 } });
+    if (!byShop.has(id)) byShop.set(id, { shopId: id, state: r.state, reports: 0, shortReports: 0, totalShortKg: 0, demo: false, hard: 0, enqShort: 0, enq: 0, days: new Set(), minS: Infinity, maxS: 0, sg: { answered: 0, warned: 0, noScale: 0, noSlip: 0, paid: 0 }, wN: 0, wShort: 0, wShortN: 0 });
     const s = byShop.get(id);
     s.reports++;
     if (typeof r.ts === 'string') s.days.add(r.ts.slice(0, 10));
     if (r.source === 'enquiry') s.enq++;
+    // Weighed reports are measured, not guessed: keep their kilos apart so officers can see them.
+    if (r.evidence === 'weighed') {
+      s.wN++;
+      s.wShort += r.shortTotal || 0;
+      if ((r.shortTotal || 0) >= TOLERANCE_KG) s.wShortN++;
+    }
     if (SIGNS.some((k) => typeof r[k] === 'boolean')) {
       s.sg.answered++;
       if (r.scaleShown === false) s.sg.noScale++;
@@ -93,6 +99,7 @@ export function summariseShops(reports, { state, month }) {
     enquiryConfirmed: s.enqShort,
     days: s.days.size,
     signs: s.sg,
+    weighed: { reports: s.wN, shortReports: s.wShortN, avgShortKg: s.wN ? Math.round((s.wShort / s.wN) * 10) / 10 : 0 },
     };
     out.confidence = confidenceFor({ ...out, consistent: s.shortReports >= 3 && s.maxS - s.minS <= avg });
     return out;

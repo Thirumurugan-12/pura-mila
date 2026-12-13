@@ -668,3 +668,4 @@ th[aria-sort="ascending"] .sort-btn svg { transform: rotate(180deg); }
 .sign-opts { display: flex; gap: 6px; flex-shrink: 0; }
 .sign-opt { min-width: 64px; text-align: center; }
 .conf-seen { color: #9a3412; }
+.conf-measured { color: #1f4f8a; font-weight: 700; }

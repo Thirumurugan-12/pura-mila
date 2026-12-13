@@ -121,3 +121,9 @@ test('signs: most families seeing a warning sign raises confidence, and is count
   const without = summariseShops(reports.map(({ scaleShown, slipGiven, ...r }) => r), { state: 'UP', month: '2026-11' })[0];
   assert.equal(without.signs.answered, 0);
 });
+
+test('weighed: measured reports are summarised apart for officers', () => {
+  const mk = (i, short, ev) => ({ state: 'UP', month: '2026-11', shopId: '8', shortTotal: short, ts: `2026-11-0${i + 1}T05:00:00Z`, ...(ev ? { evidence: ev } : {}) });
+  const [s] = summariseShops([mk(0, 4, 'weighed'), mk(1, 5, 'weighed'), mk(2, 0, 'weighed'), mk(3, 3), mk(4, 2, 'dealer_said')], { state: 'UP', month: '2026-11' });
+  assert.deepEqual(s.weighed, { reports: 3, shortReports: 2, avgShortKg: 3 });
+});

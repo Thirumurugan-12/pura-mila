@@ -9,7 +9,7 @@ import { currentMonth, makeRefId } from './slip.js';
 export const DEMO_SHOPS = [
   // evidence: how the first short reports know (by index); calls: the last k short reports came from enquiry calls.
   // noScale / noSlip: how many reports (from the first) say the scale was not shown / no slip was given.
-  { state: 'UP', shopId: '214', reports: 8, short: 6, shortKg: [3, 5], evidence: ['weighed', 'slip_sms', 'dealer_said'], calls: 2, noScale: 6, noSlip: 5 },
+  { state: 'UP', shopId: '214', reports: 8, short: 6, shortKg: [3, 5], evidence: ['weighed', 'weighed', 'slip_sms', 'dealer_said'], calls: 2, noScale: 6, noSlip: 5 },
   { state: 'UP', shopId: '108', reports: 6, short: 4, shortKg: [2, 4], evidence: ['dealer_said', 'unsure'], noScale: 3, noSlip: 4 },
   { state: 'UP', shopId: '331', reports: 6, short: 2, shortKg: [1, 2] },
   { state: 'UP', shopId: '412', reports: 5, short: 0, shortKg: [0, 0] },
@@ -95,7 +95,7 @@ export function buildDemoReports(ent, now = new Date(), month = currentMonth(now
 
 export const DEMO_MONTHS = 3;
 // Bump when demo reports gain fields; older demo reports are then replaced (real reports never are).
-export const DEMO_VERSION = 3;
+export const DEMO_VERSION = 4;
 
 /**
  * Keep demo data in the current month and the DEMO_MONTHS - 1 months before it, so the officer
