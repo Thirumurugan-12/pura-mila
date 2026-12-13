@@ -496,6 +496,7 @@ async function runFlow({ initialText = null, mode } = {}) {
   S.unassigned = [];
   S.saved = false;
   S.savedRef = null;
+  S.evidence = null;
   show('talk');
   setStep(1);
   showHeard('');
@@ -763,9 +764,17 @@ function openSlip({ showScreen = true } = {}) {
     `${t('helpline')}: ${helpline}${tollFree ? ` / ${tollFree}` : ''}`, complaintUrl || ''].filter(Boolean).join('\n\n');
   $('#waBtn').href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   $('#saveBtn').disabled = S.saved;
+  renderEvidence();
   renderSaved();
   if (showScreen) show('slip');
 }
+const EVIDENCE = ['weighed', 'slip_sms', 'dealer_said', 'counted', 'unsure'];
+function renderEvidence() {
+  const box = $('#evOpts');
+  if (!box) return;
+  box.innerHTML = EVIDENCE.map((e) => `<button type="button" class="ev-opt" data-ev="${e}" aria-pressed="${S.evidence === e}"${S.saved ? ' disabled' : ''}>${bi(`ev_${e}`)}</button>`).join('');
+}
+
 function renderSaved() {
   const msg = $('#savedMsg');
   msg.hidden = !S.saved;
@@ -778,9 +787,10 @@ async function saveReport() {
   btn.disabled = true;
   try {
     const refId = S.lastCheck?.slip?.refId;
-    const r = await api('/api/reports', { ...S.lastInput, ...(refId ? { refId } : {}), consent: true });
+    const r = await api('/api/reports', { ...S.lastInput, ...(refId ? { refId } : {}), ...(S.evidence ? { evidence: S.evidence } : {}), consent: true });
     S.saved = true;
     S.savedRef = r?.refId || refId || '';
+    renderEvidence();
     renderSaved();
     say(obj('saved_say'));
   } catch (err) {
@@ -823,6 +833,7 @@ async function runLive() {
   $('#liveLog').innerHTML = '';
   Object.assign(LIVE, { role: null, bubble: null, gotResult: false });
   S.saved = false;
+  S.evidence = null;
   show('live');
   try {
     LIVE.session = await startLive({
@@ -1083,6 +1094,12 @@ async function init() {
   $('#toSlipBtn').addEventListener('click', () => { cancelSpeech(); openSlip(); });
   $('#printBtn').addEventListener('click', () => window.print());
   $('#saveBtn').addEventListener('click', saveReport);
+  $('#evOpts').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ev]');
+    if (!b || S.saved) return;
+    S.evidence = S.evidence === b.dataset.ev ? null : b.dataset.ev;
+    renderEvidence();
+  });
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-action]');
     if (!a) return;

@@ -27,6 +27,12 @@ function currentMonth() {
 }
 function label(key) { return t(key); }
 
+function conf(s) {
+  if (!s.confidence) return '';
+  const why = [s.enquiryConfirmed ? t('n_calls', { n: s.enquiryConfirmed }) : '', s.hardEvidence ? t('n_hard', { n: s.hardEvidence }) : '', s.days ? t('n_days', { n: s.days }) : ''].filter(Boolean).join(' · ');
+  return `<span class="conf conf-${s.confidence.toLowerCase()}" title="${esc(t('conf_help'))}">${esc(t(`conf_${s.confidence}`))}</span>${why ? `<span class="conf-why">${esc(why)}</span>` : ''}`;
+}
+
 function badge(flag) {
   const f = ICONS[flag] ? flag : 'OK';
   return `<span class="badge badge-${f.toLowerCase()}">${ICONS[f]}${esc(t(`flag_${f}`))}</span>`;
@@ -68,7 +74,7 @@ function render() {
     tbody.innerHTML = rows.map((s) => `
       <tr class="row-${esc(String(s.flag).toLowerCase())}">
         <td data-label="${esc(label('shop'))}"><span class="shop-id">${esc(s.shopId === 'unknown' ? '—' : s.shopId)}</span></td>
-        <td data-label="${esc(label('status_col'))}">${badge(s.flag)}</td>
+        <td data-label="${esc(label('status_col'))}">${badge(s.flag)}${conf(s)}</td>
         <td data-label="${esc(label('reports'))}">${esc(s.reports)} <span class="muted-n">(${esc(t('n_short', { n: s.shortReports }))})</span></td>
         <td data-label="${esc(label('pct_short'))}"><span class="pct"><span class="pct-bar" aria-hidden="true"><i style="width:${Math.min(100, Number(s.shortPct) || 0)}%"></i></span>${esc(s.shortPct)}%</span></td>
         <td data-label="${esc(label('avg_short'))}">${kg(s.avgShortKg)} ${esc(t('kg'))}</td>

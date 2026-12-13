@@ -3,7 +3,7 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { checkReceipt, computeEntitlement, ValidationError } from './rules.js';
 import { speechFor, buildSlip, moneyText, SPLIT_NOTE, currentMonth, isMonth, makeRefId, REF_ID_RE } from './slip.js';
-import { boardSummary } from './summary.js';
+import { boardSummary, EVIDENCE } from './summary.js';
 import { createShopIndex } from './shops.js';
 
 export function createServices({ ent, store, env = process.env, shopIndex = createShopIndex() }) {
@@ -56,8 +56,18 @@ export function createServices({ ent, store, env = process.env, shopIndex = crea
   }
 
   /** Saves one anonymous report. Needs consent: true. Stores kilos, never people. */
-  function saveReport(body) {
+  /** Optional "how do you know?" answer; anything outside the list is refused. */
+  function readEvidence(v) {
+    if (v === undefined || v === null || v === '') return undefined;
+    const e = String(v).trim().toLowerCase();
+    if (!EVIDENCE.includes(e)) throw new ValidationError(`evidence must be one of ${EVIDENCE.join(', ')}`, 'evidence');
+    return e;
+  }
+
+  // source is set only by the server's own phone bridges ('phone' | 'enquiry'), never read from the body.
+  function saveReport(body, { source } = {}) {
     if (!body || body.consent !== true) throw new ValidationError('consent must be true to save a report', 'consent');
+    const evidence = readEvidence(body.evidence);
     const refId = typeof body.refId === 'string' && REF_ID_RE.test(body.refId) ? body.refId : undefined;
     const { result, month, shopId } = runCheck(body, refId);
     return store.add({
@@ -73,6 +83,8 @@ export function createServices({ ent, store, env = process.env, shopIndex = crea
       receivedTotal: result.received.total,
       shortTotal: result.short.total,
       status: result.status,
+      ...(evidence ? { evidence } : {}),
+      ...(source === 'phone' || source === 'enquiry' ? { source } : {}),
     });
   }
 

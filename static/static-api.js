@@ -4,9 +4,9 @@ import { parseUtterance } from './lib/parse.js';
 import { checkReceipt, CARD_TYPES, ValidationError } from './lib/rules.js';
 import { speechFor, buildSlip, moneyText, SPLIT_NOTE, LANGUAGES, currentMonth, isMonth, makeRefId, REF_ID_RE } from './lib/slip.js';
 import { seedDemo } from './lib/seed.js';
-import { boardSummary } from './lib/summary.js';
+import { boardSummary, EVIDENCE } from './lib/summary.js';
 
-const KEY = 'pm.static.reports';
+const KEY = 'pm.static.reports.v2';
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } }
 let mem = load();
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* private mode */ } }
@@ -15,6 +15,7 @@ const store = {
   count: () => mem.length,
   add(rec) { mem.push(rec); persist(); return rec; },
   addMany(recs) { mem.push(...recs); persist(); return recs.length; },
+  removeWhere(fn) { const n = mem.length; mem = mem.filter((r) => !fn(r)); persist(); return n - mem.length; },
 };
 
 const origFetch = window.fetch.bind(window);
@@ -83,11 +84,14 @@ async function handle(url, method, body) {
     const b = body || {};
     if (b.consent !== true) throw new ValidationError('consent must be true to save a report', 'consent');
     const refId = typeof b.refId === 'string' && REF_ID_RE.test(b.refId) ? b.refId : undefined;
+    const ev = b.evidence ? String(b.evidence).trim().toLowerCase() : undefined;
+    if (ev && !EVIDENCE.includes(ev)) throw new ValidationError(`evidence must be one of ${EVIDENCE.join(', ')}`, 'evidence');
     const { result, month, shopId } = runCheck(ent, b, refId);
     const rec = store.add({
       id: crypto.randomUUID(), refId: refId || makeRefId(result.state, month), ts: new Date().toISOString(),
       month, state: result.state, shopId, cardType: result.cardType, members: result.members,
       entitledTotal: result.entitled.total, receivedTotal: result.received.total, shortTotal: result.short.total, status: result.status,
+      ...(ev ? { evidence: ev } : {}),
     });
     return json(201, { refId: rec.refId, status: rec.status });
   }

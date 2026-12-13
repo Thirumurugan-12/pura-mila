@@ -7,6 +7,34 @@ export const FLAG_ORDER = { RED: 0, AMBER: 1, OK: 2 };
 // dealer could work out which family reported (shop + month + kilos), so it is counted, not shown.
 export const MIN_REPORTS_SHOWN = 5;
 
+// How the family knows the amount. weighed (home, kirana or village scale) and slip_sms (the ePoS
+// slip or SMS records more than she got) are hard evidence; the rest are her word.
+export const EVIDENCE = ['weighed', 'slip_sms', 'dealer_said', 'counted', 'unsure'];
+export const HARD_EVIDENCE = ['weighed', 'slip_sms'];
+
+/**
+ * How much an officer should trust a flag. It never changes the flag itself, only says how strongly
+ * the reports back it. null for OK shops.
+ * Points: >=8 reports; >=3 distinct days; >=2 hard-evidence short reports; enquiry calls confirming
+ * (1 => +1, >=2 => +2); consistent shortfalls. 0-1 LOW, 2-3 MEDIUM, 4+ HIGH.
+ * Caps: all on one day => LOW at most (a burst could be coordinated); no hard evidence and no
+ * confirming call => MEDIUM at most.
+ */
+export function confidenceFor(s) {
+  if (!s || s.flag === 'OK') return null;
+  let pts = 0;
+  if (s.reports >= 8) pts++;
+  if (s.days >= 3) pts++;
+  if (s.hardEvidence >= 2) pts++;
+  if (s.enquiryConfirmed >= 2) pts += 2;
+  else if (s.enquiryConfirmed >= 1) pts++;
+  if (s.consistent) pts++;
+  let level = pts >= 4 ? 'HIGH' : pts >= 2 ? 'MEDIUM' : 'LOW';
+  if (s.days < 2) level = 'LOW';
+  if (!s.hardEvidence && !s.enquiryConfirmed && level === 'HIGH') level = 'MEDIUM';
+  return level;
+}
+
 /** RED: >=5 reports and >=50% short. AMBER: >=3 reports and >=25% short. Else OK. */
 export function flagFor(reports, shortReports) {
   const pct = reports ? shortReports / reports : 0;
@@ -21,26 +49,41 @@ export function summariseShops(reports, { state, month }) {
     if (state && r.state !== state) continue;
     if (month && r.month !== month) continue;
     const id = r.shopId || 'unknown';
-    if (!byShop.has(id)) byShop.set(id, { shopId: id, state: r.state, reports: 0, shortReports: 0, totalShortKg: 0, demo: false });
+    if (!byShop.has(id)) byShop.set(id, { shopId: id, state: r.state, reports: 0, shortReports: 0, totalShortKg: 0, demo: false, hard: 0, enqShort: 0, enq: 0, days: new Set(), minS: Infinity, maxS: 0 });
     const s = byShop.get(id);
     s.reports++;
+    if (typeof r.ts === 'string') s.days.add(r.ts.slice(0, 10));
+    if (r.source === 'enquiry') s.enq++;
     if ((r.shortTotal || 0) >= TOLERANCE_KG) {
       s.shortReports++;
       s.totalShortKg += r.shortTotal;
+      s.minS = Math.min(s.minS, r.shortTotal);
+      s.maxS = Math.max(s.maxS, r.shortTotal);
+      if (HARD_EVIDENCE.includes(r.evidence)) s.hard++;
+      if (r.source === 'enquiry') s.enqShort++;
     }
     if (r.demo) s.demo = true;
   }
-  const shops = [...byShop.values()].map((s) => ({
+  const shops = [...byShop.values()].map((s) => {
+    const avg = s.shortReports ? Math.round((s.totalShortKg / s.shortReports) * 10) / 10 : 0;
+    const out = {
     shopId: s.shopId,
     state: s.state,
     reports: s.reports,
     shortReports: s.shortReports,
     shortPct: Math.round((s.shortReports / s.reports) * 100),
-    avgShortKg: s.shortReports ? Math.round((s.totalShortKg / s.shortReports) * 10) / 10 : 0,
+    avgShortKg: avg,
     totalShortKg: Math.round(s.totalShortKg * 100) / 100,
     flag: flagFor(s.reports, s.shortReports),
     demo: s.demo,
-  }));
+    hardEvidence: s.hard,
+    enquiryCalls: s.enq,
+    enquiryConfirmed: s.enqShort,
+    days: s.days.size,
+    };
+    out.confidence = confidenceFor({ ...out, consistent: s.shortReports >= 3 && s.maxS - s.minS <= avg });
+    return out;
+  });
   shops.sort(
     (a, b) =>
       FLAG_ORDER[a.flag] - FLAG_ORDER[b.flag] || b.shortPct - a.shortPct || b.totalShortKg - a.totalShortKg || b.reports - a.reports || a.shopId.localeCompare(b.shopId),

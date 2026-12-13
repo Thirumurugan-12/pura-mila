@@ -11,7 +11,7 @@ const PARALLEL = 2;
 const DONE = new Set(['completed', 'failed', 'busy', 'no-answer', 'canceled', 'error']);
 const statusText = (s) => (s ? t(`cs_${s}`) : '—');
 
-const S = { cfg: null, rows: [], flags: {}, running: false, stop: false };
+const S = { cfg: null, rows: [], flags: {}, conf: {}, running: false, stop: false };
 
 function notice(html, kind = 'info') {
   const n = $('#offNotice');
@@ -99,7 +99,7 @@ function render() {
       <td><input type="checkbox" class="pick" ${r.picked ? 'checked' : ''} aria-label="${esc(mask(r.phone))}"></td>
       <td><span class="shop-id">${esc(mask(r.phone))}</span></td>
       <td>${esc(r.state)}${r.district ? ` · ${esc(r.district)}` : ''}</td>
-      <td>${esc(r.shop || '—')}${flag && flag !== 'OK' ? ` <span class="badge badge-${esc(flag.toLowerCase())}">${esc(t(flag === 'RED' ? 'flag_RED' : 'flag_AMBER'))}</span>` : ''}</td>
+      <td>${esc(r.shop || '—')}${flag && flag !== 'OK' ? ` <span class="badge badge-${esc(flag.toLowerCase())}">${esc(t(flag === 'RED' ? 'flag_RED' : 'flag_AMBER'))}</span>${confChip(S.conf[`${r.state}:${r.shop}`])}` : ''}</td>
       <td><select class="row-lang" aria-label="${esc(t('adm_lang'))}">${langOpts}</select></td>
       <td class="call-status st-${esc(r.status || 'none')}">${esc(statusText(r.status))}</td>
     </tr>`;
@@ -127,12 +127,18 @@ async function api(path, init = {}) {
   return data;
 }
 
+function confChip(c) {
+  if (!c) return '';
+  return ` <span class="conf conf-${esc(c.toLowerCase())}">${esc(t(`conf_${c}`))}</span>${c === 'LOW' ? `<span class="conf-why">${esc(t('adm_needs_confirm'))}</span>` : ''}`;
+}
+
 async function loadFlags() {
   S.flags = {};
+  S.conf = {};
   for (const st of new Set(S.rows.map((r) => r.state))) {
     try {
       const b = await api(`/api/shops/summary?state=${encodeURIComponent(st)}`);
-      for (const s of b.shops || []) S.flags[`${st}:${String(s.shopId).toUpperCase()}`] = s.flag;
+      for (const s of b.shops || []) { S.flags[`${st}:${String(s.shopId).toUpperCase()}`] = s.flag; S.conf[`${st}:${String(s.shopId).toUpperCase()}`] = s.confidence; }
     } catch { /* board unavailable: flag filter shows nothing */ }
   }
 }

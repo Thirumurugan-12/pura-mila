@@ -443,6 +443,16 @@ body.is-demo .answer { opacity: .45; pointer-events: none; }
 
 .consent { padding: 18px; border-radius: var(--radius-lg); background: var(--green-soft); border: 1px solid var(--green-line); }
 .consent h3 { font-size: 20px; color: var(--green-ink); }
+.evidence { border: 0; padding: 0; margin: 12px 0 14px; }
+.evidence legend { font-weight: 700; color: var(--green-ink); margin-bottom: 8px; }
+.ev-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ev-opt { min-height: 44px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--green-line); background: var(--paper, #fff); color: inherit; font: inherit; cursor: pointer; text-align: left; line-height: 1.2; }
+.ev-opt .en { display: block; font-size: 12px; opacity: .75; }
+.ev-opt[aria-pressed="true"], .ev-opt[aria-pressed="true"] .en { background: var(--green-ink); color: #fff; border-color: var(--green-ink); opacity: 1; }
+.ev-opt:disabled { opacity: .6; cursor: default; }
+.conf { display: table;  margin-top: 6px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid currentColor; }
+.conf-high { color: #1f6f43; } .conf-medium { color: #8a5a00; } .conf-low { color: #6b6b6b; }
+.conf-why { display: block; font-size: 12px; opacity: .8; margin-top: 2px; }
 .consent h3 .en { color: var(--ink-2); }
 .consent p { margin: 8px 0 14px; font-size: 17px; line-height: 1.6; }
 .saved { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--green-line); color: var(--green-ink); font-weight: 700; }

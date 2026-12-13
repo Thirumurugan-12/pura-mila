@@ -66,6 +66,8 @@ export function systemInstruction(lang, state, grains = ['rice', 'wheat'], mode 
       'in the person\'s language. This is a phone call with no screen: then read the ref_id slowly, character by character,',
       'and say they can quote it on the 1967 helpline. If the status is SHORT, ask whether they want to add an anonymous report',
       '(no name, no phone number) so officials can see which shops give less; only if they clearly say yes, call save_report with consent true.',
+      'Before save_report, ask once how they know the amount: weighed it (at home, a kirana shop or a village scale), the ePoS slip or SMS shows more,',
+      'the dealer said so, they counted, or not sure. Pass it as evidence. If they do not answer, leave it out; never press.',
       'Keep every turn to one or two short sentences: it is a phone line. When you are done, say a short goodbye and then call end_call.',
     );
     if (mode === 'enquiry') {
@@ -113,8 +115,8 @@ const END_CALL = {
 };
 
 /** Connects an in-process MCP client to our MCP server and lists the tools a session may use. */
-export async function openToolbox(svc, names) {
-  const server = createMcpServer(svc, { allow: { board: false, save: names.includes('save_report') } });
+export async function openToolbox(svc, names, { source } = {}) {
+  const server = createMcpServer(svc, { allow: { board: false, save: names.includes('save_report') }, source });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
   const client = new Client({ name: 'pura-mila-live', version: '1.0.0' });
@@ -163,7 +165,7 @@ export function createLiveCore({ svc, env = process.env, log = console }) {
     const st = ent.states[String(state || '').toUpperCase()] ? String(state).toUpperCase() : Object.keys(ent.states)[0];
     const phone = mode !== 'app';
     const names = phone ? ['check_ration', 'save_report', 'find_shop'] : ['check_ration', 'find_shop'];
-    const toolbox = await openToolbox(svc, names);
+    const toolbox = await openToolbox(svc, names, { source: phone ? mode : undefined });
     const declarations = [...toolbox.declarations, ...(phone ? [END_CALL] : [])];
     if (!ai) {
       const { GoogleGenAI } = await import('@google/genai');

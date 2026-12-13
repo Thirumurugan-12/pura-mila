@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ALLOWED_FIELDS = ['id', 'refId', 'ts', 'month', 'state', 'shopId', 'cardType', 'members', 'entitledTotal', 'receivedTotal', 'shortTotal', 'status', 'demo'];
+const ALLOWED_FIELDS = ['id', 'refId', 'ts', 'month', 'state', 'shopId', 'cardType', 'members', 'entitledTotal', 'receivedTotal', 'shortTotal', 'status', 'demo', 'demoV', 'evidence', 'source'];
 
 /** Keep only whitelisted, non-identifying fields. */
 export function anonymise(rec) {
@@ -46,6 +46,13 @@ export function createStore(dir) {
     addMany(recs) {
       for (const r of recs) reports.push(anonymise(r));
       persist();
+    },
+    /** Used only to replace outdated demo reports. */
+    removeWhere(fn) {
+      const before = reports.length;
+      reports = reports.filter((r) => !fn(r));
+      if (reports.length !== before) persist();
+      return before - reports.length;
     },
   };
 }

@@ -7,6 +7,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 import { ValidationError } from './rules.js';
+import { EVIDENCE } from './summary.js';
 
 const LANGS = ['hi', 'en', 'ta'];
 
@@ -57,8 +58,9 @@ const json = (obj, isError = false) => ({ content: [{ type: 'text', text: JSON.s
  * Builds an MCP server over the shared services.
  * allow.board: list the shop_board tool (officials only when OFFICER_KEY is set).
  * allow.save: list save_report.
+ * source: set only by the server's own phone bridges ('phone' | 'enquiry'); outside clients cannot set it.
  */
-export function createMcpServer(svc, { allow = { board: true, save: true } } = {}) {
+export function createMcpServer(svc, { allow = { board: true, save: true }, source } = {}) {
   const states = Object.keys(svc.ent.states);
   const server = new McpServer({ name: 'pura-mila', version: '1.0.0' }, {
     instructions:
@@ -158,11 +160,12 @@ export function createMcpServer(svc, { allow = { board: true, save: true } } = {
         ...receipt,
         ref_id: z.string().max(40).optional().describe('The ref_id check_ration returned, so the report matches the slip'),
         consent: z.boolean().describe('True only if the person said yes to sharing'),
+        evidence: z.enum(EVIDENCE).optional().describe('How they know the amount: weighed (home, kirana or village scale), slip_sms (the ePoS slip or SMS shows more than they got), dealer_said, counted, unsure'),
       },
       annotations: { readOnlyHint: false, idempotentHint: false },
     }, async (args) => {
       try {
-        const rec = svc.saveReport({ ...toCheckBody(args), refId: args.ref_id, consent: args.consent === true });
+        const rec = svc.saveReport({ ...toCheckBody(args), refId: args.ref_id, consent: args.consent === true, evidence: args.evidence }, { source });
         return json({ ok: true, ref_id: rec.refId, status: rec.status });
       } catch (err) {
         if (err instanceof ValidationError) return json({ error: err.message, field: err.field }, true);
